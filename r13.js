@@ -42,8 +42,10 @@
   function fit() {
     if (full) return;
     const r = stg.getBoundingClientRect(); if (!r.width) return;
-    const lr = (typeof ly !== "undefined" && ly.offsetHeight) ? ly.getBoundingClientRect() : null, lh = lr ? lr.height + 14 : 0;
-    const X = window.PD_DX ? PD_DX() : null, w = Math.ceil(Math.max(r.width, lr ? lr.width : 0, X ? X.w : 0) + 70), h = Math.ceil(r.height + 2 * lh + 110 + (X ? X.h : 0)), k = w + "x" + h;
+    // rodada 25: janela de tamanho fixo. Já reserva a barrinha, a letra em cima, a letra embaixo e o menu;
+    // abrir o menu ou mudar a letra de lugar nunca mexe na janela (era isso que fazia ela pular e pedir 3 cliques)
+    const fs = parseFloat(getComputedStyle(stg).fontSize) || 14, LH = Math.ceil(fs * 1.35 * 1.15 * 2 + 2);
+    const w = Math.ceil(Math.max(r.width, fs * 22, 250) + 24), h = Math.ceil(Math.max(r.height + 2 * LH + 68, 250)), k = w + "x" + h;
     if (k !== lastFit) { lastFit = k; send("fit", { w, h }); }
   }
   const fitLater = () => setTimeout(fit, 400); window.PD_FIT = fit;

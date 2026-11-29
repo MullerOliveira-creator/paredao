@@ -145,7 +145,7 @@ html.light #pipc button{color:var(--a);background:radial-gradient(circle at 35% 
   vd.muted = true; vd.playsInline = true; vd.setAttribute("playsinline", "");
   vd.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1";
   document.body.appendChild(vd);
-  const VP = window.VPIP = { on: false, ready: false, cv, draw: () => draw() };
+  const VP = window.VPIP = { on: false, ready: false, cv, vd, draw: () => draw() };
   let img = null, imgU = "", tick = null;
 
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();

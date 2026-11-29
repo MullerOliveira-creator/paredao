@@ -100,7 +100,7 @@ html.light #cfgb{color:#0c2533}
   async function tokenReq(body) {
     const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error_description || j.error || "Falha no token");
+    if (!r.ok) throw Object.assign(new Error(j.error_description || j.error || "Falha no token"), { code: j.error || "", status: r.status });
     tok = { a: j.access_token, r: j.refresh_token || tok.r, e: Date.now() + (j.expires_in - 60) * 1000 };
     LS.set("pd_tok", JSON.stringify(tok));
     return tok;
@@ -115,11 +115,24 @@ html.light #cfgb{color:#0c2533}
     await tokenReq({ grant_type: "authorization_code", code: c, redirect_uri: REDIRECT, client_id: cid(), code_verifier: LS.get("pd_ver") });
   }
   let refreshing = null;
+  // outra aba (ou a janelinha) renovou o login: usa o novo em vez de renovar de novo com a chave velha
+  addEventListener("storage", e => { if (e.key === "pd_tok" && e.newValue) { try { const t = JSON.parse(e.newValue); if (t && t.a) tok = t; } catch (er) {} } });
+  let retryAt = 0;
   async function access() {
     if (!tok.a) return null;
     if (Date.now() > tok.e) {
+      try { const t = JSON.parse(LS.get("pd_tok") || "null"); if (t && t.a && t.e > Date.now() + 5000) { tok = t; return tok.a; } } catch (e) {}
+      if (Date.now() < retryAt) return null;
       refreshing = refreshing || tokenReq({ grant_type: "refresh_token", refresh_token: tok.r, client_id: cid() }).finally(() => { refreshing = null; });
-      try { await refreshing; } catch (e) { LS.del("pd_tok"); tok = {}; status("Sessão expirada. Conecte de novo pela engrenagem."); return null; }
+      try { await refreshing; }
+      catch (e) {
+        // só desconecta quando o Spotify diz que o login não vale mais; queda de internet ou erro passageiro: tenta de novo daqui a pouco
+        if (e && (e.code === "invalid_grant" || e.code === "invalid_client")) {
+          try { const t = JSON.parse(LS.get("pd_tok") || "null"); if (t && t.a && t.e > Date.now()) { tok = t; return tok.a; } } catch (er) {}
+          LS.del("pd_tok"); tok = {}; status("Sessão expirada. Conecte de novo pela engrenagem."); return null;
+        }
+        retryAt = Date.now() + 15000; status("Sem resposta do Spotify agora. Tentando de novo…"); return null;
+      }
     }
     return tok.a;
   }
@@ -366,7 +379,10 @@ html.light #cfgb{color:#0c2533}
   SPOT.transfer = j => {
     const d = SPOT.devs[j]; if (!d) return;
     SPOT.target = d.id;
-    api("PUT", "/me/player", { device_ids: [d.id], play: !!S.p }).then(() => { firstVolume(); status(statusTxt()); }).catch(fail);
+    api("PUT", "/me/player", { device_ids: [d.id], play: !!S.p }).then(() => { d.sleep = false; firstVolume(); status(statusTxt()); setTimeout(refreshDevices, 1500); }).catch(er => {
+      if (er && er.status === 404) { const al = /echo|alexa|amazon/i.test(d.name + " " + d.type); say(d.name + " está dormindo para o Spotify." + (al ? " Diga perto dele: “Alexa, toque Spotify” e tente de novo." : " Abra o Spotify nele uma vez e tente de novo.")); SPOT.target = null; }
+      else fail(er);
+    });
   };
   SPOT.autoNext = () => {};          // o Spotify já avança sozinho no fim da faixa
   const _next = next, _prev = prev, _playK = playK;
@@ -473,8 +489,15 @@ html.light #cfgb{color:#0c2533}
       const r = await api("GET", "/me/player/devices");
       // esconde sessões antigas do próprio Paredão (abas recarregadas)
       SPOT.devs = ((r && r.devices) || []).filter(d => d.id === SPOT.dev || d.is_active || d.name !== "Paredão Player");
+      // aparelhos que já apareceram antes e agora sumiram (o Echo some quando "dorme"): ficam na lista como dormindo
+      try {
+        const K = JSON.parse(LS.get("pd_devs") || "{}"), now = Date.now();
+        SPOT.devs.forEach(d => { if (d.name !== "Paredão Player" && d.id !== SPOT.dev) K[d.id] = { id: d.id, name: d.name, type: d.type, t: now }; });
+        Object.values(K).forEach(k => { if (now - k.t > 30 * 864e5) delete K[k.id]; else if (!SPOT.devs.some(d => d.id === k.id || d.name === k.name)) SPOT.devs.push({ id: k.id, name: k.name, type: k.type, is_active: false, sleep: true, supports_volume: true }); });
+        LS.set("pd_devs", JSON.stringify(K));
+      } catch (e) {}
       if (!SPOT.devs.length || dm.classList.contains("on")) return;
-      DV.splice(0, DV.length, ...SPOT.devs.map(d => d.id === SPOT.dev ? "Este navegador" : d.name));
+      DV.splice(0, DV.length, ...SPOT.devs.map(d => d.id === SPOT.dev ? "Este navegador" : d.name + (d.sleep ? " · dormindo" : "")));
       const a = SPOT.devs.findIndex(d => d.is_active); S.dev = a >= 0 ? a : Math.max(0, SPOT.devs.findIndex(d => d.id === SPOT.dev));
       if (window.R5dev) dm.innerHTML = R5dev(SPOT.devs.map((d, j) => ({ n: DV[j], id: d.id, t: d.type, self: d.id === SPOT.dev, v: d.volume_percent, ok: d.supports_volume !== false })), a >= 0 ? a : S.dev);
       ud(); dm.querySelectorAll(".dv").forEach((x, j) => x.classList.toggle("on", j === a));
@@ -515,7 +538,7 @@ html.light #cfgb{color:#0c2533}
   }
 
   /* ---------- letras sincronizadas (LRCLIB) ---------- */
-  const LYR = {};
+  const LYR = {}; SPOT.LYR = LYR;
   function parseLRC(txt) {
     const out = [];
     txt.split("\n").forEach(l => {

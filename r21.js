@@ -203,21 +203,13 @@
   }
   function setOpen(v) {
     open = v; if (!panel) return; bar.classList.toggle("open21", v); mb.classList.toggle("on", v);
-    window.PD_DX = v ? () => ({ w: 230, h: panel.offsetHeight + 20 }) : null;
-    try { window.PD_FIT && PD_FIT(); } catch (e) {}
     if (v) bar.classList.add("vis");
   }
   setInterval(build, 600);
   document.addEventListener("pointerdown", e => { if (open && !(e.target.closest && e.target.closest("#dtb"))) setOpen(false); }, true);
   // fechar o menu depois de escolher (menos no volume)
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dm21 [data-d],.dm21 [data-dnd]"); if (b && !/^(mn|pl)$/.test(b.dataset.d || "")) setTimeout(() => setOpen(false), 120); });
-  // letra: embaixo → em cima → desligada → embaixo
-  document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("#dtb [data-d=ly]"); if (!b) return;
-    const on = LS("pd_dly") !== "0", top = de.classList.contains("dlytop");
-    if (on && !top) { e.stopImmediatePropagation(); e.preventDefault(); de.classList.add("dlytop"); LS("pd_dlyp", "t"); setTimeout(() => { try { PD_FIT && PD_FIT(); } catch (er) {} }, 300); }
-    else if (on && top) { de.classList.remove("dlytop"); LS("pd_dlyp", "b"); } // o r13 desliga
-  }, true);
+  // (rodada 25: a posição da letra agora é escolhida direto no menu, ver r25.js)
   setInterval(() => { const b = document.querySelector("#dtb [data-d=ly]"); if (!b) return; const on = LS("pd_dly") !== "0"; b.dataset.st = !on ? "off" : de.classList.contains("dlytop") ? "top" : "bot"; }, 500);
   // aparecer e sumir: só perto do mini player (ou no topo, no player completo); some sozinha se o mouse parar de mandar sinal
   function near(x, y) {
