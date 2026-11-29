@@ -29,3 +29,8 @@
 #stg[data-st=cavalo3d]:hover .c3c,#stg[data-st=cavalo3d]:focus-within .c3c{opacity:1;transform:none}
 @media (hover:none){#stg[data-st=cavalo3d] .c3c{opacity:.9;transform:none}}
 .sti-cavalo3d{background:url(marca.webp) center/120% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--neon,var(--a)) 35%,transparent),transparent 70%)!important;border-radius:.3em!important}
+/* unicórnio 3D: o letreiro já vem no modelo */
+.h3d.uni .h3t{display:none}
+.h3d.uni .h3v{height:100%}
+#stg[data-st=cavalo3d] .c3v{transition:height .3s}
+html.pride #stg[data-st=cavalo3d] .c3v{height:14em}
