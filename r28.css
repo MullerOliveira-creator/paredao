@@ -1,0 +1,12 @@
+/* rodada 28 — tema Orgulho */
+#cfgpal [data-pr28]{position:relative}
+#cfgpal [data-pr28] i{background:conic-gradient(#ff2d55,#ff9500,#ffd60a,#34c759,#0aa5ff,#bf5af2,#ff2d55)!important;box-shadow:0 0 10px rgba(255,79,216,.55)}
+
+/* fumaça do nariz em arco-íris: cada baforada sai de uma cor, e as cores vão girando */
+html.pride #home .mkw .smk{background:radial-gradient(circle,#fff 0,#ff4fd8 32%,rgba(255,79,216,.5) 50%,transparent 72%)!important;filter:blur(4px) hue-rotate(var(--hr,0deg)) drop-shadow(0 0 10px #ff4fd8)!important}
+html.pride #home .mkw .smk.l{--hr:0deg}html.pride #home .mkw .smk.l.d2{--hr:120deg}html.pride #home .mkw .smk.r{--hr:200deg}html.pride #home .mkw .smk.r.d2{--hr:300deg}
+html.pride #home .mkw{animation:pr28 9s linear infinite}
+@property --hr0{syntax:"<angle>";inherits:true;initial-value:0deg}
+@keyframes pr28{to{--hr0:360deg}}
+html.pride #home .mkw .smk{filter:blur(4px) hue-rotate(calc(var(--hr,0deg) + var(--hr0,0deg))) drop-shadow(0 0 10px rgba(255,255,255,.35))!important}
+html.pride #home .mk{filter:drop-shadow(0 0 22px rgba(255,79,216,.35)) drop-shadow(0 0 40px rgba(10,165,255,.25))!important}
