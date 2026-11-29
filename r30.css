@@ -1,0 +1,31 @@
+/* rodada 30 — cavalo 3D */
+.h3d{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.h3d .h3v{position:relative;width:100%;flex:1;min-height:0;pointer-events:auto;cursor:grab}
+.h3d .h3v:active{cursor:grabbing}
+.h3d canvas.pd3d{width:100%!important;height:100%!important;display:block}
+.h3d .h3t{width:88%;height:auto;margin-top:-4%;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--neon,var(--a)) 45%,transparent));position:relative;z-index:2}
+/* enquanto o 3D não carrega, o logo plano continua lá; carregou, ele dá lugar */
+.h3on>img.mk,.h3on>img.lg{opacity:0!important}
+#home .mkw.h3on>.smk{display:none!important}
+#home .mkw.h3on>.h3d{animation:h3in .9s ease both}
+@keyframes h3in{from{opacity:0;transform:scale(.92)}}
+/* cartão de início do programa */
+#ds26 .top{min-height:12.5em}
+#ds26 .h3d.dk{position:absolute;inset:.2em 0 0}
+#ds26 .h3d.dk .h3t{width:72%;margin-top:-6%}
+#ds26 .dsc:not([data-m=h]) .h3d.dk{display:none}
+#ds26 .dsc:not([data-m=h]) .top.h3on>img.lg{opacity:1!important}
+#ds26 .dsc:not([data-m=h]) .top{min-height:0}
+/* mini player Cavalo 3D */
+#stg[data-st=cavalo3d]{--n:var(--neon,var(--a));padding:0!important;background:none!important;box-shadow:none!important;border:0!important;overflow:visible}
+#stg[data-st=cavalo3d] .sgx{display:block}
+#stg[data-st=cavalo3d] .c3w{position:relative;width:14em;display:flex;flex-direction:column;align-items:center}
+#stg[data-st=cavalo3d] .c3v{width:14em;height:12em;cursor:grab;filter:drop-shadow(0 .6em 1.2em rgba(0,0,0,.45))}
+#stg[data-st=cavalo3d] .c3v.pd3d-fail{background:url(marca.webp) center/contain no-repeat}
+#stg[data-st=cavalo3d] .c3t{text-align:center;margin-top:-.4em;max-width:14em}
+#stg[data-st=cavalo3d] .c3t b{display:block;font:italic 800 1.05em "Exo 2",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 .6em color-mix(in srgb,var(--n) 60%,transparent),0 2px 6px rgba(0,0,0,.7)}
+#stg[data-st=cavalo3d] .c3t small{display:block;font:500 .78em "Chakra Petch",sans-serif;color:color-mix(in srgb,var(--n) 70%,#fff);text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#stg[data-st=cavalo3d] .c3c{display:flex;gap:.45em;align-items:center;margin-top:.45em;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
+#stg[data-st=cavalo3d]:hover .c3c,#stg[data-st=cavalo3d]:focus-within .c3c{opacity:1;transform:none}
+@media (hover:none){#stg[data-st=cavalo3d] .c3c{opacity:.9;transform:none}}
+.sti-cavalo3d{background:url(marca.webp) center/120% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--neon,var(--a)) 35%,transparent),transparent 70%)!important;border-radius:.3em!important}

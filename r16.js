@@ -580,7 +580,7 @@ html.light .lbx .fe{color:#121212}html.light .lbx .fe .ctl.dark .b{background:#0
 /* ---------- Configurações → Modo palco: 33 estilos separados por coleção ---------- */
 (function () {
   const box = document.getElementById("cfgstg"); if (!box || !window.STAGE) return;
-  const R11 = ["holo2", "dado", "orbita", "baralho", "letras"];
+  const R11 = ["holo2", "dado", "orbita", "baralho", "letras", "cavalo3d"];
   const grp = id => /^lb_/.test(id) ? "lab" : R11.includes(id) ? "3d" : "cls";
   const G = [["all", "Todos"], ["cls", "Clássicos"], ["3d", "Em 3D"], ["lab", "Laboratório"]];
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };

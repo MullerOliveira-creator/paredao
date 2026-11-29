@@ -1,0 +1,28 @@
+/* rodada 29 — reflexos de prisma */
+:root{--pz:1}
+html.pride{--pz:1.6}
+/* faixa de arco-íris que corre pelo vidro da face */
+#cu>.f>.pz29{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:5;mix-blend-mode:screen;opacity:calc(.7 * var(--pz))}
+#cu>.f>.pz29::before{content:"";position:absolute;inset:-60% -80%;background:linear-gradient(112deg,transparent 41%,rgba(255,60,80,.55) 44%,rgba(255,170,40,.55) 45.5%,rgba(255,240,80,.5) 47%,rgba(80,255,140,.5) 48.5%,rgba(60,200,255,.55) 50%,rgba(120,90,255,.55) 51.5%,rgba(220,80,255,.45) 53%,transparent 56%);
+ filter:blur(2px);animation:pz29 7.5s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes pz29{0%{transform:translateX(-38%)}55%,100%{transform:translateX(38%)}}
+/* borda com dispersão: um fio de arco-íris no contorno, mais forte nos cantos de cima */
+#cu>.f>.pe29{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;padding:2.5px;
+ background:conic-gradient(from 210deg,rgba(255,60,90,.9),rgba(255,200,40,.9),rgba(80,255,150,.9),rgba(60,190,255,.9),rgba(170,90,255,.9),rgba(255,60,90,.9));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ opacity:calc(.85 * var(--pz));filter:blur(.3px) drop-shadow(0 0 4px rgba(255,255,255,.35));animation:pe29 12s linear infinite}
+@keyframes pe29{to{filter:blur(.3px) drop-shadow(0 0 4px rgba(255,255,255,.35)) hue-rotate(360deg)}}
+/* manchas de luz de prisma no fundo (player e espera) */
+#pc29{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;mix-blend-mode:screen;opacity:calc(.42 * var(--pz))}
+body[data-s=pl] #pc29,body[data-s=wait] #pc29{display:block}
+#pc29 i{position:absolute;width:60vmax;height:3.2vmax;border-radius:50%;filter:blur(7px);transform-origin:0 50%;
+ background:linear-gradient(180deg,transparent,rgba(255,50,80,.9) 18%,rgba(255,180,40,.85) 32%,rgba(255,245,90,.8) 45%,rgba(70,255,140,.8) 58%,rgba(50,190,255,.85) 72%,rgba(160,80,255,.9) 86%,transparent);
+ -webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 60%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 60%,transparent);
+ animation:pc29 26s ease-in-out infinite alternate}
+#pc29 i:nth-child(1){left:-6%;top:16%;rotate:14deg}
+#pc29 i:nth-child(2){right:-30%;bottom:16%;rotate:-160deg;animation-duration:31s;animation-delay:-9s;width:52vmax}
+#pc29 i:nth-child(3){left:18%;top:70%;rotate:-8deg;width:40vmax;height:2vmax;animation-duration:22s;animation-delay:-4s;opacity:.6}
+@keyframes pc29{0%{transform:translate(0,0) rotate(0deg);opacity:.5}50%{opacity:1}100%{transform:translate(6vw,-4vh) rotate(6deg);opacity:.55}}
+html.light #pc29{mix-blend-mode:multiply;opacity:calc(.25 * var(--pz))}
+html.lite #pc29 i{animation:none}
+@media (prefers-reduced-motion:reduce){#cu>.f>.pz29::before,#pc29 i,#cu>.f>.pe29{animation:none}}
