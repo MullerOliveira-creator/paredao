@@ -26,10 +26,38 @@
   window.PD_RING = null; // outra rodada pode mandar o retângulo: () => DOMRect
   function target() {
     if (window.PD_RING) { const r = PD_RING(); if (r) return r; }
-    const fs = [...document.querySelectorAll("#cu > .f")]; let fr = 0; try { fr = front(); } catch (e) {}
-    const f = fs[fr]; if (!f) return null;
-    const r = f.getBoundingClientRect(); if (!r.width) return null;
-    return { left: r.left - 12, top: r.top - 12, right: r.right + 12, bottom: r.bottom + 12 };
+    // contorno preso à face da frente de verdade: os 4 cantos dela já com o giro e a perspectiva do cubo
+    const fs = [...document.querySelectorAll("#cu > .f")]; let best = null, ba = 0;
+    for (const f of fs) {
+      if (!f._k) { f._k = ["0% 0%", "100% 0%", "100% 100%", "0% 100%"].map(p => { const i = document.createElement("i"); i.className = "rgk"; const [l, t] = p.split(" "); i.style.cssText = `position:absolute;left:${l};top:${t};width:1px;height:1px;margin:-.5px;pointer-events:none;opacity:0`; f.appendChild(i); return i; }); }
+      const q = f._k.map(i => { const r = i.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      let a = 0; for (let j = 0; j < 4; j++) { const p = q[j], n = q[(j + 1) % 4]; a += p[0] * n[1] - n[0] * p[1]; }
+      if (a > ba) { ba = a; best = q; }
+    }
+    if (!best || ba < 400) return null;
+    return { quad: best };
+  }
+  // contorno de 4 cantos quaisquer (face girada), começando no meio de baixo e indo para a esquerda
+  function ptsQ(q, r, off) {
+    const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+    const P = q.map(p => { const dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy) || 1; return [p[0] + dx / d * off, p[1] + dy / d * off]; });
+    const [TL, TR, BR, BL] = P, L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const ring = [BL, TL, TR, BR], Q = [], st = L(BR, BL, .5); Q.push(st);
+    const seq = [BR].concat(ring); // de BR->BL (metade), depois BL->TL, TL->TR, TR->BR, BR->(meio)
+    const cut = (a, b) => Math.min(.45, r / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1));
+    let prev = st;
+    for (let k = 0; k < 4; k++) {
+      const c = ring[k], nx = ring[(k + 1) % 4];
+      const a = L(c, prev, cut(c, prev)), b = L(c, nx, cut(c, nx));
+      for (let i = 1; i <= 24; i++) Q.push(L(prev, a, i / 24));
+      for (let i = 1; i <= 10; i++) { const t = i / 10, u = 1 - t; Q.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+      prev = b;
+    }
+    for (let i = 1; i <= 24; i++) Q.push(L(prev, st, i / 24));
+    const cum = [0]; for (let i = 1; i < Q.length; i++) cum.push(cum[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+    const M = 600, R = [], TT = cum[Q.length - 1]; let j = 0;
+    for (let k = 0; k < M; k++) { const d = k / M * TT; while (j < Q.length - 2 && cum[j + 1] < d) j++; const u = (d - cum[j]) / (cum[j + 1] - cum[j] || 1); R.push(L(Q[j], Q[j + 1], u)); }
+    return R;
   }
   function spark(h, s, A) { const g = Math.random() * 6.283, v = (6 + Math.random() * 16) * s; DB.push({ x: h[0], y: h[1], vx: Math.cos(g) * v, vy: Math.sin(g) * v, l: 1, c: Math.random() < .5 ? A : "#ffffff" }); }
   function draw() {
@@ -38,12 +66,17 @@
     const W = innerWidth, H = innerHeight, z = devicePixelRatio || 1;
     if (cv._W !== W || cv._H !== H || cv._z !== z) { cv._W = W; cv._H = H; cv._z = z; cv.width = Math.round(W * z); cv.height = Math.round(H * z); key = ""; }
     cv._v = 1;
-    const t = target(); if (!t) return;
-    // segue a face com suavidade (no giro do cubo o contorno não pula)
-    const flip = typeof flipping !== "undefined" && flipping;
-    if (!box) box = Object.assign({}, t); else if (!flip) for (const k of ["left", "top", "right", "bottom"]) box[k] += (t[k] - box[k]) * Math.min(1, dt * 9);
-    const nk = [box.left, box.top, box.right, box.bottom].map(v => Math.round(v * 2)).join(",");
-    if (nk !== key) { key = nk; const rad = Math.min(26, (box.right - box.left) / 6); RP = pts(box.left, box.top, box.right, box.bottom, rad); }
+    const t = target(); if (!t) { x.clearRect(0, 0, W, H); RP = []; key = ""; return; }
+    if (t.quad) {
+      const q = t.quad, nk = q.map(p => Math.round(p[0]) + "," + Math.round(p[1])).join(";");
+      box = { left: Math.min(...q.map(p => p[0])), right: Math.max(...q.map(p => p[0])), top: Math.min(...q.map(p => p[1])), bottom: Math.max(...q.map(p => p[1])) };
+      if (nk !== key) { key = nk; RP = ptsQ(q, Math.min(22, (box.right - box.left) / 7), 7); }
+    } else {
+      if (!box || box.quad === undefined && false) box = Object.assign({}, t);
+      for (const k of ["left", "top", "right", "bottom"]) box[k] += (t[k] - box[k]) * Math.min(1, dt * 9);
+      const nk = [box.left, box.top, box.right, box.bottom].map(v => Math.round(v * 2)).join(",");
+      if (nk !== key) { key = nk; const rad = Math.min(26, (box.right - box.left) / 6); RP = pts(box.left, box.top, box.right, box.bottom, rad); }
+    }
     const d = (typeof D !== "undefined" && D) || 1, M = RP.length, n = Math.max(0, Math.min(M - 1, Math.floor(S.t / d * M))), A = col();
     x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, W, H); x.lineCap = x.lineJoin = "round";
     x.strokeStyle = A + "30"; x.lineWidth = 3; x.beginPath(); RP.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke();
@@ -55,9 +88,9 @@
     for (const p of DB) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 1.6; x.globalAlpha = Math.max(0, p.l) * .95; x.fillStyle = p.c; x.fillRect(p.x - 1.4, p.y - 1.4, 2.8, 2.8); }
     x.shadowBlur = 0; x.globalAlpha = 1;
     if (HV >= 0 && RP[HV]) {
-      const q = RP[HV], cx = (box.left + box.right) / 2, cy = (box.top + box.bottom) / 2, dx = q[0] - cx, dy = q[1] - cy, dd = Math.hypot(dx, dy) || 1, bx = q[0] + dx / dd * 28, by = q[1] + dy / dd * 28, s = (typeof tm === "function" ? tm(HV / M * d) : "");
+      const q = RP[HV], cx = (box.left + box.right) / 2, cy = (box.top + box.bottom) / 2, dx = q[0] - cx, dy = q[1] - cy, dd = Math.hypot(dx, dy) || 1, oo = (window.PD_RING && PD_RING()) ? -30 : 28, bx = q[0] + dx / dd * oo, by = q[1] + dy / dd * oo, s = (typeof tm === "function" ? tm(HV / M * d) : "");
       x.fillStyle = A; x.beginPath(); x.arc(q[0], q[1], 6, 0, 6.283); x.fill();
-      x.font = "700 12px system-ui"; const tw = x.measureText(s).width + 14; x.fillStyle = "#000c"; x.fillRect(bx - tw / 2, by - 11, tw, 22); x.strokeStyle = A; x.lineWidth = 1; x.strokeRect(bx - tw / 2, by - 11, tw, 22); x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(s, bx, by + 4); x.textAlign = "left";
+      x.font = "700 13px system-ui"; const tw = x.measureText(s).width + 14; x.shadowColor = "#000"; x.shadowBlur = 6; x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(s, bx, by + 4); x.shadowBlur = 0; x.textAlign = "left";
     }
   }
   (function loop() { try { draw(); } catch (e) {} requestAnimationFrame(loop); })();

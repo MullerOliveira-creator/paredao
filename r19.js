@@ -18,7 +18,7 @@
     const vis = e => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none" ? r : null; };
     // em cima: só o que fica no meio da largura (marcador de faces, Hora do Show)
     document.querySelectorAll(".gbtn,#pn,.hsw,#fdots").forEach(e => { const r = vis(e); if (!r) return; const cx = (r.left + r.right) / 2; if (r.bottom < H * .4 && cx > W * .2 && cx < W * .8 && r.bottom > top) top = r.bottom; });
-    document.querySelectorAll("#stage .tr,#stage .cb,#stage .ctl").forEach(e => { const r = vis(e); if (r && r.top > H * .45 && r.top < bot) bot = r.top; });
+    document.querySelectorAll("#stage .tr,#stage .cb").forEach(e => { const r = vis(e); if (r && r.top > H * .45 && r.top < bot) bot = r.top; });
     // botões nas laterais que descem até a altura do painel: o painel desvia deles
     document.querySelectorAll(".gbtn").forEach(e => { const r = vis(e); if (!r || r.bottom <= top + 10 || r.top > bot) return; if (r.right < W * .3) sideL = Math.max(sideL, r.right + 10); else if (r.left > W * .7) sideR = Math.max(sideR, W - r.left + 10); });
     return { left: sideL, top: top + 10, right: W - sideR, bottom: bot - (port ? 16 : 12) };

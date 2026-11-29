@@ -1,0 +1,60 @@
+/* Paredão Player — rodada 20 */
+
+/* ---------- 1. letra em tela cheia ---------- */
+/* o fundo escolhido cobre a janela inteira; ícones e controles flutuam por cima */
+html body.holo #holo{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;z-index:1!important}
+html body.holo #hproj{display:none!important}
+html body.holo #holo .hc.tl{left:18px;top:18px}html body.holo #holo .hc.tr{right:18px;top:18px}
+html body.holo #holo .hc.bl{left:18px;bottom:18px}html body.holo #holo .hc.br{right:18px;bottom:18px}
+/* sem a cápsula do tempo: a luz da borda já mostra (e o número aparece ao passar o mouse nela) */
+html body.holo #tl{display:none!important}
+/* frase nova entra sem apagar a tela */
+body.holo #bigly h2.in{animation:lyr20 .34s cubic-bezier(.2,.9,.3,1) both!important}
+@keyframes lyr20{from{opacity:.35;filter:blur(3px);translate:0 .22em}to{opacity:1;filter:none;translate:0 0}}
+/* contraste: palavras que ainda vão ser cantadas mais legíveis */
+body.holo #bigly h2 span:not(.d):not(.a){color:color-mix(in srgb,var(--ink,#fff) 48%,transparent)!important}
+body.holo[data-hl=capa] #holo::after{background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.52))!important}
+body.holo #bigly h2 span.d,body.holo #bigly h2 span.a{text-shadow:-1px 0 rgba(255,43,214,.28),1px 0 rgba(0,229,255,.32),0 0 .35em color-mix(in srgb,var(--neon,var(--a)) 60%,transparent)!important}
+
+/* ---------- 2. botões discretos ---------- */
+html body.calm2 #stage :is(.cb,.tr,.ctl) button,html body.calm2 .gbtn,html body.calm2 #cfgb#cfgb{
+ background:transparent!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neon,var(--a)) 28%,transparent)!important;border-color:transparent!important;animation:none!important;
+ transition:box-shadow .3s,background .3s,transform .25s!important}
+html body.calm2 #stage :is(.cb,.tr,.ctl) button::before,html body.calm2 #stage :is(.cb,.tr,.ctl) button::after,html body.calm2 .gbtn::before,html body.calm2 .gbtn::after,html body.calm2 #cfgb#cfgb::before,html body.calm2 #cfgb#cfgb::after{opacity:0!important;transition:opacity .3s}
+html body.calm2 #stage :is(.cb,.tr,.ctl) button svg,html body.calm2 .gbtn svg,html body.calm2 #cfgb#cfgb svg{opacity:.5;filter:none!important;animation:none!important;transition:opacity .3s,filter .3s}
+html body.calm2 #stage :is(.cb,.tr,.ctl) button:is(:hover,:focus-visible,.lit),html body.calm2 .gbtn:is(:hover,:focus-visible,.lit),html body.calm2 #cfgb#cfgb:is(:hover,:focus-visible,.lit){
+ background:color-mix(in srgb,var(--neon,var(--a)) 14%,transparent)!important;
+ box-shadow:inset 0 0 0 1.5px var(--neon,var(--a)),0 0 18px color-mix(in srgb,var(--neon,var(--a)) 55%,transparent),0 0 42px color-mix(in srgb,var(--neon,var(--a)) 22%,transparent)!important;transform:scale(1.06)}
+html body.calm2 #stage :is(.cb,.tr,.ctl) button:is(:hover,:focus-visible,.lit) svg,html body.calm2 .gbtn:is(:hover,:focus-visible,.lit) svg,html body.calm2 #cfgb#cfgb:is(:hover,:focus-visible,.lit) svg{opacity:1;filter:drop-shadow(0 0 6px var(--neon,var(--a)))!important}
+/* play: um fio de luz a mais, para achar de relance */
+html body.calm2 #stage .tr [data-a=pp]:not(:hover):not(.lit){box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--neon,var(--a)) 55%,transparent)!important}
+html body.calm2 #stage .tr [data-a=pp]:not(:hover):not(.lit) svg{opacity:.8}
+/* coração: favoritada = só o miolo colorido; o círculo fica discreto como os outros */
+html body.calm2 #fvb.fav:not(:hover):not(.lit){color:inherit!important}
+html body.calm2 #fvb.fav svg{opacity:1!important}
+html body.calm2 #fvb.fav svg :is(path,circle,polygon){fill:var(--neon,var(--a))!important;stroke:var(--neon,var(--a))!important}
+html body.calm2 #fvb.fav:not(:hover):not(.lit) svg{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--neon,var(--a)) 60%,transparent))!important}
+html.light body.calm2 #stage :is(.cb,.tr,.ctl) button svg,html.light body.calm2 .gbtn svg{color:var(--a)!important;opacity:.75}
+
+/* ---------- 3. setas do cubo: luz pálida correndo na direção do giro ---------- */
+html body .vis .sd,html body .vis .sd:is(:hover,.near,:active){background:none!important;box-shadow:none!important;transform:none!important;border:0!important}
+html body .vis .sd::before,html body .vis .sd::after{display:none!important}
+html body .vis .sd .ic{display:none!important}
+.vis .sd .ch20{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.vis .sd.u .ch20,.vis .sd.dw .ch20{flex-direction:column}
+.vis .sd.l .ch20,.vis .sd.u .ch20{flex-direction:row-reverse}.vis .sd.u .ch20{flex-direction:column-reverse}
+.vis .sd .ch20 b{width:7px;height:7px;border:solid color-mix(in srgb,var(--neon,var(--a)) 70%,#fff);border-width:0 1.6px 1.6px 0;opacity:0;animation:ch20 2.4s ease-in-out infinite;filter:drop-shadow(0 0 3px var(--neon,var(--a)))}
+.vis .sd.r .ch20 b{rotate:-45deg}.vis .sd.l .ch20 b{rotate:135deg}.vis .sd.u .ch20 b{rotate:-135deg}.vis .sd.dw .ch20 b{rotate:45deg}
+.vis .sd .ch20 b:nth-child(2){animation-delay:.22s}.vis .sd .ch20 b:nth-child(3){animation-delay:.44s}
+@keyframes ch20{0%,62%,100%{opacity:0}18%{opacity:.5}36%{opacity:.12}}
+.vis .sd:hover .ch20 b{animation-duration:1.4s}
+
+/* ---------- 4. bolinhas do topo: tocáveis ---------- */
+#fdots{pointer-events:auto!important}
+#fdots i[data-f20]{cursor:pointer;position:relative}
+#fdots i[data-f20]::after{content:"";position:absolute;inset:-10px -3px}
+#fdots i[data-f20]:not(.on):hover{background:color-mix(in srgb,var(--neon,var(--a)) 60%,#fff);transform:scale(1.25)}
+/* Hora do Show: presente, sem gritar */
+html body.calm2 #plhs{opacity:.5!important;filter:saturate(.55) brightness(.85)!important;transition:opacity .4s,filter .4s}
+/* na letra em tela cheia as setas somem (arrastar continua girando) */
+html body.holo .vis .sd{opacity:0!important;pointer-events:none!important}
