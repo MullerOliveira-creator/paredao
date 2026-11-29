@@ -1,0 +1,6 @@
+/* Paredão Player — rodada 22 */
+/* a demonstração "Outro app (ex.: Notas)" não aparece mais */
+#stage .fk,#stage.p .fk{display:none!important}
+/* ícones de cima menores (casinha, espera, engrenagem, aleatório) */
+.gbtn{scale:.82}#homeb.gbtn,#waitb.gbtn{transform-origin:0 0}#cfgb.gbtn,#shuf.gbtn{transform-origin:100% 0}
+@media (max-width:700px){.gbtn{scale:.7}}

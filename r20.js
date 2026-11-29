@@ -17,7 +17,7 @@
     const tr = document.querySelector("#stage .tr"); if (!tr) return;
     const on = holo() && innerHeight > innerWidth;
     if (!on) { if (tr._dy) { tr.style.translate = ""; tr._dy = 0; } return; }
-    const r = tr.getBoundingClientRect(), base = r.top - (tr._dy || 0);
+    const r = tr.getBoundingClientRect(), curY = parseFloat(String(tr.style.translate || "0 0").split(" ")[1] || 0) || 0, base = r.top - curY;
     let lim = innerHeight - 150;
     document.querySelectorAll("#stage button").forEach(b => { if (tr.contains(b)) return; const q = b.getBoundingClientRect(); if (q.height && q.top > innerHeight * .85) lim = Math.min(lim, q.top - r.height - 22); });
     const dy = Math.max(0, lim - base);
@@ -59,7 +59,7 @@
   addEventListener("pointermove", e => { if (!G) return; const t = now(), dt = Math.max(1, t - G.lt), v = Math.hypot(e.clientX - G.lx, e.clientY - G.ly) / dt * 1000; G.pk = Math.max(G.pk * .85, v); G.lx = e.clientX; G.ly = e.clientY; G.lt = t; }, true);
   addEventListener("pointerup", e => { if (!G) return; const dx = e.clientX - G.x, dy = e.clientY - G.y, d = Math.hypot(dx, dy), sz = cu.offsetWidth || 300;
     const ang = Math.abs(Math.atan2(Math.abs(dy), Math.abs(dx)) * 180 / Math.PI - 45);
-    last = { t: now(), dx, dy, diag: d > sz * .22 && ang < 14, strong: G.pk > Math.max(1700, sz * 3.5) && d > sz * .3, pk: Math.round(G.pk), sz }; G = null; }, true);
+    last = { t: now(), dx, dy, diag: d > sz * .3 && ang < 9, strong: G.pk > Math.max(1700, sz * 3.5) && d > sz * .3, pk: Math.round(G.pk), sz }; G = null; }, true);
   // rodinha e trackpad: um giro por gesto (o embalo do trackpad não vira vários giros)
   let wl = 0, wTurned = false;
   vw.addEventListener("wheel", e => { const t = now(); if (t - wl > 260) wTurned = false; wl = t; if (wTurned) { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true, passive: false });

@@ -144,8 +144,8 @@
   const place = () => {
     const on = document.body.dataset.s === "pl" && innerWidth >= 701;
     document.body.classList.toggle("trlow", on);
+    if (!on) { if (!(document.body.classList.contains("holo") && innerHeight > innerWidth)) tr.style.translate = ""; return; } // celular em pé com a letra: quem posiciona é o r20
     tr.style.translate = "";
-    if (!on) return;
     const btn = [...cb.querySelectorAll("button")].find(b => b.offsetHeight && !b.closest(".dm")); if (!btn) return;
     const a = tr.getBoundingClientRect(), b = btn.getBoundingClientRect(); if (!a.height) return;
     const k = a.height / (tr.offsetHeight || a.height); // escala da tela (zoom)

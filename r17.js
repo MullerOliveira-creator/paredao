@@ -88,7 +88,7 @@
     for (const p of DB) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 1.6; x.globalAlpha = Math.max(0, p.l) * .95; x.fillStyle = p.c; x.fillRect(p.x - 1.4, p.y - 1.4, 2.8, 2.8); }
     x.shadowBlur = 0; x.globalAlpha = 1;
     if (HV >= 0 && RP[HV]) {
-      const q = RP[HV], cx = (box.left + box.right) / 2, cy = (box.top + box.bottom) / 2, dx = q[0] - cx, dy = q[1] - cy, dd = Math.hypot(dx, dy) || 1, oo = (window.PD_RING && PD_RING()) ? -30 : 28, bx = q[0] + dx / dd * oo, by = q[1] + dy / dd * oo, s = (typeof tm === "function" ? tm(HV / M * d) : "");
+      const q = RP[HV], cx = (box.left + box.right) / 2, cy = (box.top + box.bottom) / 2, dx = q[0] - cx, dy = q[1] - cy, dd = Math.hypot(dx, dy) || 1, oo = (window.PD_RING && (() => { const z = PD_RING(); return z && !z.face; })()) ? -30 : 28, bx = q[0] + dx / dd * oo, by = q[1] + dy / dd * oo, s = (typeof tm === "function" ? tm(HV / M * d) : "");
       x.fillStyle = A; x.beginPath(); x.arc(q[0], q[1], 6, 0, 6.283); x.fill();
       x.font = "700 13px system-ui"; const tw = x.measureText(s).width + 14; x.shadowColor = "#000"; x.shadowBlur = 6; x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(s, bx, by + 4); x.shadowBlur = 0; x.textAlign = "left";
     }
