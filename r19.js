@@ -42,7 +42,7 @@
   }, 120);
   // fundo da letra: cubo opaco, cubo translúcido, capa embaçada ou holograma
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
-  window.HL = v => { document.body.dataset.hl = v; LS("pd_hl", v); document.querySelectorAll("[data-hl19]").forEach(b => b.classList.toggle("on", b.dataset.hl19 === v)); };
+  window.HL = v => { if (/^cubo/.test(v || "")) v = "cubo"; document.body.dataset.hl = v; LS("pd_hl", v); document.querySelectorAll("[data-hl19]").forEach(b => b.classList.toggle("on", b.dataset.hl19 === v)); };
   HL(LS("pd_hl") || "holo");
   window.PD_RING = () => document.body.classList.contains("holo") ? (() => { const r = rect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; })() : null;
   addEventListener("resize", place);
@@ -72,7 +72,7 @@
     const cop = $("#cfgcop");
     if (cop && !$("#cfghl")) {
       const b = document.createElement("div"); b.id = "cfghl";
-      const O = [["holo", "Holograma", "projeção na cor do tema"], ["capa", "Capa embaçada", "a capa da música, desfocada"], ["cubo-tr", "Cubo de vidro", "o vidro do cubo, ampliado"], ["cubo-op", "Cubo sólido", "o cubo fechado, ampliado"]];
+      const O = [["holo", "Holograma", "projeção na cor do tema"], ["capa", "Capa embaçada", "a capa da música, desfocada"], ["cubo", "O cubo do player", "o mesmo fundo do cubo, ampliado (segue o item 4)"]];
       b.innerHTML = '<div class="tlab tl19"><b>5.</b> Fundo da letra em tela cheia</div><div class="pipseg hl4">' + O.map(([k, t, s]) => `<button type="button" data-hl19="${k}">${t}<small>${s}</small></button>`).join("") + "</div>";
       cop.parentNode.insertBefore(b, cop.nextSibling);
       b.addEventListener("click", e => { const x = e.target.closest("[data-hl19]"); if (!x) return; e.stopPropagation(); HL(x.dataset.hl19); });

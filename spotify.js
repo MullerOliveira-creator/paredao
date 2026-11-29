@@ -430,7 +430,9 @@ html.light #cfgb{color:#0c2533}
   }
   let polling = false, lastApiPoll = 0;
   async function poll() {
-    if (!SPOT.on || document.hidden || polling) return;
+    if (!SPOT.on || polling) return;
+    // aba escondida: só para de consultar se não houver janelinha, mini player ou programa do Windows mostrando a música
+    if (document.hidden && !(window.PD_KEEP && PD_KEEP())) return;
     polling = true;
     try {
       const fresh = Date.now() - (SPOT.vt || 0) > 3000;
@@ -445,9 +447,9 @@ html.light #cfgb{color:#0c2533}
       // aparelho remoto: o progresso anda sozinho na tela; o Spotify só é consultado
       // quando a música deve acabar, logo depois de um comando, ou de tempos em tempos
       const now = Date.now(), gap = now - lastApiPoll, left = (D - S.t) * 1000;
-      let every = (S.p ? (SPOT.idle() ? 60000 : 25000) : (SPOT.idle() ? 120000 : 45000)) * (SPOT.eco ? 2 : 1);
+      let every = (S.p ? (SPOT.idle() ? 60000 : 10000) : (SPOT.idle() ? 120000 : 30000)) * (SPOT.eco ? 2 : 1);
       // letra na tela: confere o tempo com o Spotify com mais frequência (fica no tempo certo)
-      if (S.p && !SPOT.eco && window.PD_LYRICS_ON && PD_LYRICS_ON()) every = Math.min(every, 12000);
+      if (S.p && !SPOT.eco && window.PD_LYRICS_ON && PD_LYRICS_ON()) every = Math.min(every, 6000);
       const due = gap >= every || (SPOT.kickAt && now >= SPOT.kickAt) || (S.p && D > 0 && left < 400 && gap > 3000);
       if (!due || now < SPOT.pauseUntil) return;
       SPOT.kickAt = 0;
@@ -651,7 +653,7 @@ html.light #cfgb{color:#0c2533}
       if (!ok) say("Não encontrei músicas na sua conta; segue o catálogo de exemplo.");
       status(statusTxt());
       loadSDK(); refreshDevices(); poll();
-      setInterval(poll, 1000);
+      setInterval(poll, 1000); window.PD_POLL = poll;
       setInterval(() => { if (!document.hidden && !SPOT.idle()) refreshDevices(); }, 300000);
       if (document.body.dataset.s === "wait") openWait("");
     } catch (e) {

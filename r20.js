@@ -39,7 +39,7 @@
   const cu = document.getElementById("cu"), vw = document.getElementById("vw");
   if (!cu || !vw || typeof setM !== "function") return;
   const FM = { 0: () => new DOMMatrix(), 1: () => new DOMMatrix().rotate(0, -90, 0), 2: () => new DOMMatrix().rotate(0, -180, 0), 3: () => new DOMMatrix().rotate(0, -270, 0), 4: () => new DOMMatrix().rotate(-90, 0, 0), 5: () => new DOMMatrix().rotate(90, 0, 0) };
-  const NAME = { 1: "Letra", 0: "Capa", 2: "Próximas", 3: "O que a letra quer dizer", 4: "Sua história", 5: "Sobre o artista" };
+  const NAME = { 1: "Letra", 0: "Capa", 2: "Próximas", 3: "O que a letra quer dizer", 4: "Termômetro", 5: "Sobre você e o artista" };
   const DOTS = [1, 2, 3, 0, 5, 4]; // as 4 do meio na ordem do giro para o lado, depois a de cima e a de baixo
   let busyUntil = 0;
   const now = () => performance.now();

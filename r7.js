@@ -32,7 +32,7 @@
         if (Math.hypot(dx, dy) < 9) return;
         g.axis = Math.abs(dx) > Math.abs(dy) ? "y" : "x";
         // arrasto vertical numa face com rolagem: rola a face em vez de girar (até chegar na ponta)
-        if (g.axis === "x" && g.sc) { const el = g.sc, down = dy < 0; const can = down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0; if (can) g.axis = "s"; }
+        if (g.axis === "x" && g.sc && e.pointerType !== "mouse") { const el = g.sc, down = dy < 0; const can = down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0; if (can) g.axis = "s"; }
         try { area.setPointerCapture(e.pointerId); } catch (er) {}
         if (g.axis !== "s") opts.start();
       }
@@ -40,7 +40,7 @@
       const now = performance.now();
       if (g.axis === "s") { g.sc.scrollTop -= e.clientY - g.ly; }
       else {
-        const sz = opts.size() || 300, sens = 90 / (sz * 1.3);
+        const sz = opts.size() || 300, sens = 90 / (sz * .9);
         const d = g.axis === "y" ? dx : -dy;
         g.ax = Math.max(-100, Math.min(100, d * sens));
         g.v = ((g.axis === "y" ? e.clientX - g.lx : -(e.clientY - g.ly)) * sens) / Math.max(1, now - g.t) * 1000;
@@ -54,7 +54,7 @@
       const r = g; g = null;
       if (!r.axis || r.axis === "s") { if (r.moved) swallow(); return; }
       swallow();
-      const go = Math.abs(r.ax) > 28 || (Math.abs(r.v) > 260 && Math.abs(r.ax) > 8);
+      const go = Math.abs(r.ax) > 12 || (Math.abs(r.v) > 150 && Math.abs(r.ax) > 4);
       const dir = go ? (Math.abs(r.ax) > 8 ? Math.sign(r.ax) : Math.sign(r.v)) : 0;
       opts.end(r.axis, dir);
     };

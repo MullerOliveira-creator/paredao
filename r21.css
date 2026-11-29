@@ -1,0 +1,125 @@
+/* Paredão Player — rodada 21: faces do cubo */
+.f .xf.xf21{top:calc(var(--cs)*.17)}
+.f .xf21 .sh21{display:flex;align-items:center;gap:.45em;font:800 italic 1.15em Saira,sans-serif;color:var(--neon,var(--a));margin:.1em 0 .5em;text-shadow:0 0 .5em color-mix(in srgb,var(--neon,var(--a)) 50%,transparent)}
+.f .xf21 .sh21 svg{width:1.1em;height:1.1em}
+.f .xf21 .sh21.sep{margin-top:1.1em;padding-top:.8em;border-top:1px solid color-mix(in srgb,var(--ink,#fff) 14%,transparent)}
+.f .xf21 .xf.xa21{position:static!important;overflow:visible!important;padding:0!important;font-size:1em}
+.f .xf21 .demo21{display:inline-block;font:600 .78em "Chakra Petch",sans-serif;padding:.2em .7em;border-radius:99px;border:1px dashed color-mix(in srgb,var(--neon,var(--a)) 60%,transparent);color:color-mix(in srgb,var(--neon,var(--a)) 80%,#fff);margin-bottom:.6em}
+.f .xf21 .hst{display:grid;grid-template-columns:1fr 1fr;gap:.5em .8em;margin:.2em 0 .6em}
+.f .xf21 .hst div{display:flex;flex-direction:column}
+.f .xf21 .hst b{font:700 1.5em/1.05 "Chakra Petch",sans-serif;color:var(--ink,#fff)}.f .xf21 .hst b small{font-size:.6em;opacity:.7}
+.f .xf21 .hst span{font:400 .85em "Chakra Petch",sans-serif;opacity:.7}
+.f .xf21 .hbars{display:flex;align-items:flex-end;gap:2px;height:2.6em;margin-top:.3em}
+.f .xf21 .hbars i{flex:1;height:calc(var(--v)*100% + 2px);border-radius:2px;background:linear-gradient(180deg,var(--neon,var(--a)),color-mix(in srgb,var(--neon,var(--a)) 30%,transparent))}
+.f .xf21 .hax{display:flex;justify-content:space-between;font:400 .7em "Chakra Petch",sans-serif;opacity:.55;margin-top:.2em}
+.f .xf21 .imp21{all:unset;cursor:pointer;display:inline-block;margin:.7em 0 .2em;padding:.4em .9em;border-radius:99px;font:700 .85em "Chakra Petch",sans-serif;color:var(--neon,var(--a));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neon,var(--a)) 55%,transparent);transition:.25s}
+.f .xf21 .imp21:hover{background:color-mix(in srgb,var(--neon,var(--a)) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--neon,var(--a)),0 0 14px color-mix(in srgb,var(--neon,var(--a)) 45%,transparent)}
+.f .xf21 .tb21{display:grid;grid-template-columns:7.5em 1fr 2.6em;align-items:center;gap:.6em;margin:.45em 0;font:400 .92em "Chakra Petch",sans-serif}
+.f .xf21 .tb21 i{height:.5em;border-radius:99px;background:linear-gradient(90deg,var(--neon,var(--a)) calc(var(--v)*100%),color-mix(in srgb,var(--ink,#fff) 12%,transparent) 0);box-shadow:0 0 .5em color-mix(in srgb,var(--neon,var(--a)) 35%,transparent)}
+.f .xf21 .tb21 b{text-align:right}
+/* Sobre você compacto: os 4 números numa linha, para o artista caber logo abaixo */
+.f .xf21 #you21 .hst{grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em .6em}
+.f .xf21 #you21 .hst b{font-size:1.2em;white-space:nowrap}
+.f .xf21 #you21 .hst span{font-size:.72em;line-height:1.2}
+.f .xf21 #you21 .hbars{height:1.6em}
+.f .xf21 #you21 .imp21{margin:.45em 0 0;padding:.3em .8em;font-size:.78em}
+.f .xf21 .sh21.sep{margin-top:.7em;padding-top:.6em}
+.f .xf21 .xrow{display:flex!important;align-items:center;justify-content:space-between}
+
+/* ---------- cubo parado = de frente, a zero grau (o 3D aparece no giro) ---------- */
+html body[data-s=pl] #stage #cu{animation:none!important;rotate:none!important}
+html body.trlow[data-s=pl] #stage #cu{scale:.84!important}
+
+/* ---------- letra em tela cheia: entra e sai com suavidade (sem o quadro vazio no meio) ---------- */
+html body #holo{display:block!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;z-index:1!important;
+ opacity:0;visibility:hidden;pointer-events:none;transition:opacity .38s ease,visibility 0s linear .38s}
+html body.holo #holo{opacity:1;visibility:visible;transition:opacity .38s ease .08s,visibility 0s}
+html body:not([data-s=pl]) #holo{display:none!important}
+
+/* ---------- fundos da letra bem diferentes entre si ---------- */
+/* holograma: listras de projeção mais fortes */
+html body.holo[data-hl=holo] #holo .hscan{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--neon,var(--a)) 22%,transparent) 0 1.5px,transparent 1.5px 5px)!important;mix-blend-mode:screen;opacity:.95}
+html body.holo[data-hl=holo] #holo .hgrain{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--neon,var(--a)) 26%,transparent),transparent)!important}
+/* o cubo do player, ampliado: o r21.js copia o fundo da face do cubo (vidro ou sólido, como estiver no item 4) */
+html body.holo[data-hl=cubo] #holo .hscan,html body.holo[data-hl=cubo] #holo .hgrain,html body.holo[data-hl=cubo] #holo .hc{display:none}
+html body.holo[data-hl=cubo] #holo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.08) 41%,transparent 47%);pointer-events:none}
+
+/* ---------- setas de luz nas bordas da letra em tela cheia ---------- */
+#eh21{display:none}
+#eh21.on{display:block;position:fixed;inset:0;z-index:55;pointer-events:none}
+#eh21 .eh{all:unset;position:absolute;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;width:56px;height:120px;opacity:.55;transition:opacity .3s}
+#eh21 .eh.l{left:14px;top:calc(50% - 60px)}#eh21 .eh.r{right:14px;top:calc(50% - 60px)}
+#eh21 .eh.u,#eh21 .eh.d{width:120px;height:40px;left:calc(50% - 60px)}
+#eh21 .eh.u{top:var(--ehu,70px)}#eh21 .eh.d{top:var(--ehd,70%)}
+#eh21 .eh i{display:flex;gap:3px;align-items:center}
+#eh21 .eh.l i{flex-direction:row-reverse}#eh21 .eh.u i{flex-direction:column-reverse}#eh21 .eh.d i{flex-direction:column}
+#eh21 .eh b{width:9px;height:9px;border:solid color-mix(in srgb,var(--neon,var(--a)) 75%,#fff);border-width:0 2px 2px 0;opacity:0;filter:drop-shadow(0 0 4px var(--neon,var(--a)))}
+#eh21 .eh.r b{rotate:-45deg}#eh21 .eh.l b{rotate:135deg}#eh21 .eh.u b{rotate:-135deg}#eh21 .eh.d b{rotate:45deg}
+/* a onda: as 3 setinhas acendem uma depois da outra, indo para fora, e somem */
+#eh21.wave .eh b,#eh21 .eh.near b{animation:eh21 1.7s ease-in-out 1}
+#eh21 .eh.near b{animation-iteration-count:infinite;animation-duration:1.3s}
+#eh21 .eh b:nth-child(2){animation-delay:.18s!important}#eh21 .eh b:nth-child(3){animation-delay:.36s!important}
+@keyframes eh21{0%{opacity:0}25%{opacity:.85}60%{opacity:.15}100%{opacity:0}}
+#eh21 .eh.near{opacity:1}
+
+/* ---------- capa embaçada: menos embaçada e sem as listras (listras só no holograma) ---------- */
+html body.holo[data-hl=capa] #holo::before{filter:blur(16px) saturate(1.35) brightness(.72)!important;inset:-4%!important}
+html body.holo[data-hl=capa] #holo::after{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.5))!important}
+html body.holo:not([data-hl=holo]) #bigly:after{display:none!important}
+html body.holo:not([data-hl=holo]) #bigly h2 span.d,html body.holo:not([data-hl=holo]) #bigly h2 span.a{text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 .35em color-mix(in srgb,var(--neon,var(--a)) 55%,transparent)!important}
+
+/* ---------- programa do Windows: menu ---------- */
+html.desk #dtb.hid21,html.deskfull #dtb.hid21{opacity:0!important;pointer-events:none!important;transform:translateY(-4px)}
+html.deskfull #dtb{transition:opacity .25s,transform .25s}
+html.deskfull #dtb.vis{opacity:1!important;pointer-events:auto}
+#dtb .mb21{all:unset;cursor:pointer;display:grid;place-items:center;width:22px;height:22px;border-radius:8px;color:#fff}
+#dtb .mb21 svg{width:14px;height:14px}#dtb .mb21:hover,#dtb .mb21.on{background:rgba(255,255,255,.16)}
+#dtb .dm21{display:none}
+#dtb.open21 .dm21{display:flex;flex-direction:column;gap:2px;position:absolute;top:calc(100% + 6px);left:50%;translate:-50% 0;min-width:200px;padding:6px;border-radius:14px;
+ background:rgba(8,14,20,.86);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.5);animation:dm21 .2s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes dm21{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+html #dtb.open21 .dm21>button,html #dtb.open21 .dm21>.pvol{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;gap:10px;width:100%!important;height:30px!important;padding:0 10px;border-radius:9px;color:#fff;font:600 12.5px "Chakra Petch",system-ui,sans-serif}
+html #dtb.open21 .dm21>button:hover{background:rgba(255,255,255,.12)}
+html #dtb.open21 .dm21>button svg{width:15px!important;height:15px!important;flex:none}
+html #dtb.open21 .dm21>button::after{opacity:.92}
+#dtb .dm21 [data-d=mn]::after{content:"Diminuir"}#dtb .dm21 [data-d=pl]::after{content:"Aumentar"}
+#dtb .dm21 [data-d=ly][data-st=bot]::after{content:"Letra: embaixo"}#dtb .dm21 [data-d=ly][data-st=top]::after{content:"Letra: em cima"}#dtb .dm21 [data-d=ly][data-st=off]::after{content:"Letra: desligada"}
+#dtb .dm21 [data-d=cf]::after{content:"Player completo"}#dtb .dm21 [data-dnd]::after{content:"Não perturbe"}#dtb .dm21 [data-d=x]::after{content:"Fechar"}
+#dtb .dm21 [data-d=x]{order:9;margin-top:4px;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 9px 9px}#dtb .dm21 [data-d=x]:hover{background:#c33}
+html #dtb.open21 .dm21 .pvol{order:8;cursor:default}html #dtb.open21 .dm21 .pvol input{flex:1;width:auto!important}
+html.deskfull #dtb .dm21 [data-d=cf]::after{content:"Voltar ao mini player"}
+/* letra em cima do mini player */
+html.desk.dlytop #dly{top:auto!important;bottom:calc(100% + 10px);align-items:flex-end!important}
+html.desk #dtb,html.deskfull #dtb{width:max-content!important}
+html #dtb.open21 .dm21>button::after{display:inline!important;font:600 12.5px "Chakra Petch",system-ui,sans-serif;color:#fff;position:static!important;opacity:.92!important;background:none!important;width:auto!important;height:auto!important;inset:auto!important}
+html #dtb.open21 .dm21 .pvol{order:7}html #dtb.open21 .dm21 [data-d=x]{order:10}
+
+/* ---------- mini player "Cartão do cubo" ---------- */
+#stg[data-st=cartao]{padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+#stg[data-st=cartao]>*:not(.sgx):not(.dndb):not(#dndq){display:none!important}
+.ct21{width:230px;display:flex;flex-direction:column;gap:8px;align-items:center;perspective:700px}
+.ct21 .ctc{width:230px;height:200px;border-radius:16px;position:relative;transform-style:preserve-3d;
+ background:radial-gradient(120% 90% at 30% 0%,color-mix(in srgb,var(--neon,var(--a)) 18%,transparent),transparent 60%),linear-gradient(160deg,var(--g1,#10364a),var(--g2,#061a28) 62%,var(--g3,#082030));
+ box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--neon,var(--a)) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.2),0 0 22px color-mix(in srgb,var(--neon,var(--a)) 25%,transparent),0 12px 26px rgba(0,0,0,.5)}
+.ct21 .ctc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.1) 40%,transparent 50%)}
+.ct21 .ctc.out{animation:ct21o .19s ease-in forwards}.ct21 .ctc.in{animation:ct21i .26s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes ct21o{to{transform:rotateY(calc(var(--fd,1)*-90deg))}}@keyframes ct21i{from{transform:rotateY(calc(var(--fd,1)*90deg))}}
+.ct21 .ctb{position:absolute;inset:12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;color:var(--ink,#fff);overflow:hidden}
+.ct21 .ctb b{font:800 15px/1.15 "Exo 2",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct21 .ctb small{font:500 12px "Chakra Petch",sans-serif;opacity:.7}
+.ct21 .ctcv{width:104px;height:104px;border-radius:10px;background:center/cover;box-shadow:0 6px 18px rgba(0,0,0,.5);margin-bottom:6px}
+.ct21 .ctl{font:800 19px/1.15 "Exo 2",sans-serif;text-wrap:balance;color:color-mix(in srgb,var(--ink,#fff) 45%,transparent)}
+.ct21 .ctl span.d,.ct21 .ctl span.a{color:var(--ink,#fff);text-shadow:0 0 .4em color-mix(in srgb,var(--neon,var(--a)) 70%,transparent)}.ct21 .ctl span.a{color:color-mix(in srgb,var(--neon,var(--a)) 70%,#fff)}
+.ct21 .ctnx{margin-top:6px;opacity:.5!important}
+.ct21 .ctq{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left}
+.ct21 .ctq>div{display:flex;gap:8px;align-items:center}.ct21 .ctq i{width:38px;height:38px;border-radius:7px;background:center/cover;flex:none}
+.ct21 .ctq span{display:flex;flex-direction:column;min-width:0}.ct21 .ctq b{font-size:12.5px}.ct21 .ctq small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct21 .ctn{display:flex;align-items:center;gap:8px;color:var(--ink,#fff)}
+.ct21 .ctv{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font:700 16px/1 system-ui;color:color-mix(in srgb,var(--neon,var(--a)) 80%,#fff);opacity:.6;transition:.25s}
+.ct21 .ctv:hover{opacity:1;box-shadow:0 0 0 1px color-mix(in srgb,var(--neon,var(--a)) 60%,transparent),0 0 10px color-mix(in srgb,var(--neon,var(--a)) 40%,transparent)}
+.ct21 .ctd{display:flex;gap:5px;align-items:center}.ct21 .ctd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}.ct21 .ctd i.on{background:var(--neon,var(--a));box-shadow:0 0 6px var(--neon,var(--a))}
+.ct21 .ctd em{font:700 italic 11.5px "Exo 2",sans-serif;color:var(--neon,var(--a));margin-left:4px}
+.ct21 .ctk{display:flex;gap:10px;align-items:center}
+.ct21 .ctk .sab{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neon,var(--a)) 35%,transparent);transition:.25s}
+.ct21 .ctk .sab.big{width:38px;height:38px;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--neon,var(--a)) 60%,transparent)}
+.ct21 .ctk .sab:hover{box-shadow:inset 0 0 0 1.5px var(--neon,var(--a)),0 0 14px color-mix(in srgb,var(--neon,var(--a)) 50%,transparent)}
+.ct21 .ctk svg{width:15px;height:15px;fill:currentColor}

@@ -47,7 +47,7 @@ body.holo #rgc{z-index:9}
 #cfgstg>.tlab:not(.tl19),#cfgtr>.tlab:not(.tl19),#cfgpip>.tlab:not(.tl19),#cfgcop>.tlab:not(.tl19){display:none!important}
 #cfg .tl19 small{opacity:.6;font-weight:400}
 #cfghl{margin-top:14px}
-html body #cfg#cfg #cfghl .pipseg.hl4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+html body #cfg#cfg #cfghl .pipseg.hl4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 #cfghl button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:16px;font:700 14px 'Exo 2',sans-serif}
 #cfghl button small{font:400 11px "Chakra Petch",sans-serif;opacity:.7}
 

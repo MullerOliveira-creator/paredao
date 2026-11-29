@@ -33,7 +33,7 @@
     full = v; de.classList.toggle("desk", !v); de.classList.toggle("deskfull", v);
     bar.querySelector("[data-d=cf]").title = v ? "Voltar ao mini player" : "Abrir o player completo (login, estilos)";
     send("full", v);
-    if (v) { try { _scr("pl"); } catch (e) {} } else goMini();
+    if (v) { try { _scr("pl"); if (typeof view !== "undefined" && view === "p") setView("n"); } catch (e) {} } else goMini();
     fitLater();
   }
   setTimeout(goMini, 300); setTimeout(goMini, 1500);
@@ -43,10 +43,10 @@
     if (full) return;
     const r = stg.getBoundingClientRect(); if (!r.width) return;
     const lr = (typeof ly !== "undefined" && ly.offsetHeight) ? ly.getBoundingClientRect() : null, lh = lr ? lr.height + 14 : 0;
-    const w = Math.ceil(Math.max(r.width, lr ? lr.width : 0) + 70), h = Math.ceil(r.height + 2 * lh + 110), k = w + "x" + h;
+    const X = window.PD_DX ? PD_DX() : null, w = Math.ceil(Math.max(r.width, lr ? lr.width : 0, X ? X.w : 0) + 70), h = Math.ceil(r.height + 2 * lh + 110 + (X ? X.h : 0)), k = w + "x" + h;
     if (k !== lastFit) { lastFit = k; send("fit", { w, h }); }
   }
-  const fitLater = () => setTimeout(fit, 400);
+  const fitLater = () => setTimeout(fit, 400); window.PD_FIT = fit;
   setInterval(fit, 1000);
   // cliques "atravessam" as partes transparentes da janela
   let thru = null;
