@@ -34,3 +34,6 @@
 .h3d.uni .h3v{height:100%}
 #stg[data-st=cavalo3d] .c3v{transition:height .3s}
 html.pride #stg[data-st=cavalo3d] .c3v{height:14em}
+/* sem modelo 3D no tema: o mini player mostra o logo flutuando */
+#stg[data-st=cavalo3d] .c3v.pd3d-fail{animation:fl30 4s ease-in-out infinite;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--neon,var(--a)) 45%,transparent))}
+@keyframes fl30{50%{transform:translateY(-6px) rotate(1deg)}}
