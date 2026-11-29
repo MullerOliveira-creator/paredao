@@ -1,12 +1,14 @@
 // Paredão Player para Windows: abre o site do Paredão numa janela sem fundo, sem moldura e sempre por cima.
 // Versão 1.2: tela cheia de verdade, passagem suave entre mini e tela cheia, aumentar/diminuir sem trancos,
 // janela sempre dentro da tela e tamanho mínimo (nada amontoado).
+// Versão 1.3: o próprio programa arrasta a janela (sem o encaixe automático do Windows, que jogava a janela para
+// o topo, para o meio ou para baixo da barra de tarefas); a janela fica sempre inteira na área útil; não maximiza.
 const { app, BrowserWindow, ipcMain, shell, screen } = require("electron");
 const path = require("path"), fs = require("fs");
 const SITE = process.env.PAREDAO_URL || "https://horadoshow.com/paredao/";
 const ALLOW = ["horadoshow.com", "www.horadoshow.com", "mulleroliveira-creator.github.io", "accounts.spotify.com", "127.0.0.1", "localhost"];
 const ZMIN = .5, ZMAX = 2.5, MINW = 160, MINH = 140, KEEP = 48; // KEEP: quanto da janela precisa ficar à vista
-let win = null, z = 1, zShown = 1, full = false, fitWH = [380, 400], miniBounds = null, anim = null;
+let win = null, z = 1, zShown = 1, full = false, fitWH = [380, 400], miniBounds = null, anim = null, drag = null;
 const stateFile = () => path.join(app.getPath("userData"), "janela.json");
 function load() { try { return JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch (e) { return {}; } }
 function save() { try { const b = miniBounds || (win && win.getBounds()); fs.writeFileSync(stateFile(), JSON.stringify({ x: b.x, y: b.y, z })); } catch (e) {} }
@@ -45,21 +47,23 @@ function create() {
   win = new BrowserWindow({
     ...start,
     transparent: true, frame: false, backgroundColor: "#00000000", hasShadow: false, resizable: false, alwaysOnTop: true,
+    maximizable: false, fullscreenable: false,
     minWidth: MINW, minHeight: MINH,
     title: "Paredão Player", icon: path.join(__dirname, "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, "floating");
-  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.2");
+  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.3");
   // links de fora (Genius, Last.fm, etc.) abrem no navegador; login do Spotify fica aqui dentro
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
   const guard = (e, url) => { try { const h = new URL(url).hostname; if (!ALLOW.includes(h)) { e.preventDefault(); shell.openExternal(url); } } catch (er) { e.preventDefault(); } };
   win.webContents.on("will-navigate", guard);
   win.webContents.on("did-finish-load", () => { zShown = full ? 1 : z; win.webContents.setZoomFactor(zShown); });
   // soltou a janela fora da tela: ela volta para dentro, deslizando
+  win.on("maximize", () => { if (!full) win.unmaximize(); });
   win.on("moved", () => {
-    if (full || anim) return;
-    const b = win.getBounds(), ok = inside(b, false);
+    if (full || anim || drag) return;
+    const b = win.getBounds(), ok = inside(b, true);
     if (ok.x !== b.x || ok.y !== b.y) animate(ok, null, 180, () => { miniBounds = win.getBounds(); save(); });
     else { miniBounds = b; save(); }
   });
@@ -86,6 +90,18 @@ ipcMain.on("pd", (e, cmd, v) => {
     if (w === fitWH[0] && h === fitWH[1]) return;
     fitWH = [w, h]; const r = miniRect(z); miniBounds = r; animate(r, null, 140);
   }
+  else if (cmd === "dragStart") {
+    // arrastar: segue o mouse e nunca deixa a janela sair da área útil (nem para baixo da barra de tarefas)
+    if (full) return; if (anim) { clearInterval(anim); anim = null; }
+    const c = screen.getCursorScreenPoint(), b = win.getBounds(), off = [c.x - b.x, c.y - b.y], wh = [b.width, b.height];
+    if (drag) clearInterval(drag);
+    drag = setInterval(() => {
+      if (!win || win.isDestroyed()) return clearInterval(drag);
+      const p = screen.getCursorScreenPoint(), r = inside({ x: p.x - off[0], y: p.y - off[1], width: wh[0], height: wh[1] }, true);
+      win.setBounds(r);
+    }, 12);
+  }
+  else if (cmd === "dragEnd") { if (drag) { clearInterval(drag); drag = null; miniBounds = win.getBounds(); save(); } }
   else if (cmd === "mouse") { if (full) win.setIgnoreMouseEvents(false); else win.setIgnoreMouseEvents(!!v, { forward: true }); }
   else if (cmd === "full") {
     const want = !!v; if (want === full) return; full = want;

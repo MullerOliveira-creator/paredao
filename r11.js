@@ -72,19 +72,30 @@
   }, true);
   stg.addEventListener("pointermove", e => {
     if (!cd) return; e.stopPropagation();
-    cd.dx = e.clientX - cd.x; const dy = (e.clientY - cd.y) * .25;
+    cd.dx = e.clientX - cd.x; const dy = (e.clientY - cd.y) * .25; cd0y = dy;
     cd.f.style.transform = `translate(${cd.dx}px,${dy}px) rotate(${cd.dx * .06}deg)`;
   }, true);
   const endDrag = e => {
     if (!cd) return; e.stopPropagation();
     const { f, dx } = cd; cd = null;
     f.style.transition = "";
-    if (Math.abs(dx) > 60) { f.style.setProperty("--dx", dx + "px"); flyFrom = dx; f.style.transform = ""; act(dx < 0 ? "nx" : "pv"); }
+    if (Math.abs(dx) > 60) {
+      // rodada 26: a carta sai voando dali mesmo, na direção do arrasto (antes ela voltava ao meio e só depois sumia)
+      const sg = dx < 0 ? -1 : 1, g = f.cloneNode(true);
+      g.classList.remove("bf", "rise"); g.classList.add("bgo"); g.querySelectorAll("button").forEach(b => b.remove());
+      g.style.transition = "none"; g.style.transform = f.style.transform; f.parentNode.appendChild(g);
+      requestAnimationFrame(() => { g.style.transition = "transform .42s cubic-bezier(.25,.6,.35,1),opacity .42s ease-in"; g.style.transform = `translate(${sg * 520}px,${(cd0y || 0) * 2 - 30}px) rotate(${sg * 38}deg)`; g.style.opacity = "0"; });
+      setTimeout(() => g.remove(), 480);
+      // a carta da frente já mostra a próxima (ou a anterior) subindo do monte, sem esperar o Spotify responder
+      try { const k = sg < 0 ? nextK(S.i, 1) : stepI(S.i, -1), t = T[k] || ["", ""]; f.querySelector("[data-f=c]").style.backgroundImage = `url(${cov(k)})`; f.querySelector("[data-f=t]").textContent = t[0]; f.querySelector("[data-f=a]").textContent = t[1]; } catch (er) {}
+      f.style.transition = "none"; f.style.transform = ""; f.classList.remove("rise"); void f.offsetWidth; f.classList.add("rise"); requestAnimationFrame(() => { f.style.transition = ""; });
+      flown = true; setTimeout(() => { flown = false; }, 5000); act(dx < 0 ? "nx" : "pv");
+    }
     else { f.style.transform = ""; if (Math.abs(dx) < 6) window.scr && scr("pl"); }
   };
   stg.addEventListener("pointerup", endDrag, true);
   stg.addEventListener("pointercancel", endDrag, true);
-  let flyFrom = 0;
+  let flyFrom = 0, flown = false, cd0y = 0;
 
   /* ---------- atualização: progresso, tempo, capas de trás, letras, troca de faixa ---------- */
   const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
@@ -106,6 +117,7 @@
     if (st === "dado") { ry += dir === "l" ? -90 : 90; R.querySelector(".dcu").style.setProperty("--ry", ry + "deg"); R.classList.remove("hop"); void R.offsetWidth; R.classList.add("hop"); }
     else if (st === "baralho" && from != null) {
       const f = R.querySelector(".bf"); if (!f) return;
+      if (flown) { flown = false; return; } // a carta já saiu voando no arrasto
       const g = f.cloneNode(true); g.classList.remove("bf"); g.classList.add("bg", dir === "l" ? "gl" : "gr");
       g.style.setProperty("--dx", (flyFrom || 0) + "px"); g.style.transform = ""; flyFrom = 0;
       const t = T[from] || ["", ""]; g.querySelector("[data-f=t]").textContent = t[0]; g.querySelector("[data-f=a]").textContent = t[1];

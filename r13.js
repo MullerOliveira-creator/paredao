@@ -42,12 +42,23 @@
   function fit() {
     if (full) return;
     const r = stg.getBoundingClientRect(); if (!r.width) return;
-    // rodada 25: janela de tamanho fixo. Já reserva a barrinha, a letra em cima, a letra embaixo e o menu;
-    // abrir o menu ou mudar a letra de lugar nunca mexe na janela (era isso que fazia ela pular e pedir 3 cliques)
-    const fs = parseFloat(getComputedStyle(stg).fontSize) || 14, LH = Math.ceil(fs * 1.35 * 1.15 * 2 + 2);
-    const w = Math.ceil(Math.max(r.width, fs * 22, 250) + 24), h = Math.ceil(Math.max(r.height + 2 * LH + 68, 250)), k = w + "x" + h;
-    if (k !== lastFit) { lastFit = k; send("fit", { w, h }); }
+    // rodada 26: a janela já nasce do tamanho do efeito completo (cartas abertas, brilho, letra em cima e embaixo, menu),
+    // assim abrir um efeito nunca fica cortado e a janela não muda de tamanho no meio do uso.
+    let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    // o que está dentro de uma caixa que corta (overflow) não conta além da caixa
+    const walk = el => { for (const e of el.children) { if (e === ly) continue; const b = e.getBoundingClientRect(); if (b.width && b.height) { L = Math.min(L, b.left); T = Math.min(T, b.top); R = Math.max(R, b.right); B = Math.max(B, b.bottom); }
+      const cs = getComputedStyle(e); if (cs.display === "none") continue; if (cs.overflowX === "visible" && cs.overflowY === "visible") walk(e); } };
+    walk(stg);
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, ew = 2 * Math.max(cx - L, R - cx), eh = 2 * Math.max(cy - T, B - cy);
+    const fs = parseFloat(getComputedStyle(stg).fontSize) || 14, LH = Math.ceil(fs * 1.35 * 1.15 * 2 + 2), M = fs * 3;
+    const w = Math.ceil(Math.max(ew + 2 * M, fs * 22 + 24, 260)), h = Math.ceil(Math.max(eh + 2 * M, r.height + 2 * LH + 68, 260));
+    const k = (stg.dataset.st || "") + "|" + (de.classList.contains("dstart") ? "s" : "p");
+    // só cresce enquanto for o mesmo estilo (o efeito aberto conta); trocar de estilo recalcula do zero
+    if (k !== fitKey) { fitKey = k; fitMax = [0, 0]; }
+    fitMax = [Math.max(fitMax[0], w), Math.max(fitMax[1], h)];
+    const kk = fitMax.join("x"); if (kk !== lastFit) { lastFit = kk; send("fit", { w: fitMax[0], h: fitMax[1] }); }
   }
+  let fitKey = "", fitMax = [0, 0];
   const fitLater = () => setTimeout(fit, 400); window.PD_FIT = fit;
   setInterval(fit, 1000);
   // cliques "atravessam" as partes transparentes da janela
@@ -68,7 +79,7 @@
   const endDrag = () => { if (dd && dd.on) { send("dragEnd"); swallowClick(); } dd = null; };
   const swallowClick = () => { const f = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener("click", f, true); setTimeout(() => removeEventListener("click", f, true), 60); };
   bar.querySelector(".dh").addEventListener("pointerdown", e => { if (!canDrag) return; e.preventDefault(); dd = { x: e.screenX, y: e.screenY }; startDrag(); });
-  stg.addEventListener("pointerdown", e => { if (!canDrag || full || e.button || e.target.closest(".sab,.bpp,button")) return; dd = { x: e.screenX, y: e.screenY }; e.stopPropagation(); }, true);
+  stg.addEventListener("pointerdown", e => { if (!canDrag || full || e.button || e.target.closest(".sab,.bpp,button,input,#res,.ds26l")) return; dd = { x: e.screenX, y: e.screenY }; e.stopPropagation(); }, true);
   addEventListener("pointermove", e => { if (dd && !dd.on && Math.hypot(e.screenX - dd.x, e.screenY - dd.y) > 4) startDrag(); });
   addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag); addEventListener("blur", endDrag);
 

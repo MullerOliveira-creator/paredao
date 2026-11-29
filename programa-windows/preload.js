@@ -5,5 +5,7 @@ contextBridge.exposeInMainWorld("paredaoDesk", {
   close: () => ipcRenderer.send("pd", "close"),
   full: v => ipcRenderer.send("pd", "full", !!v),
   fit: s => ipcRenderer.send("pd", "fit", s),
-  mouse: thru => ipcRenderer.send("pd", "mouse", !!thru)
+  mouse: thru => ipcRenderer.send("pd", "mouse", !!thru),
+  dragStart: () => ipcRenderer.send("pd", "dragStart"),
+  dragEnd: () => ipcRenderer.send("pd", "dragEnd")
 });

@@ -19,7 +19,6 @@
       if (want === "o") { if (on && orig) orig.click(); }
       else { if (!on && orig) orig.click(); de.classList.toggle("dlytop", want === "t"); LS("pd_dlyp", want === "t" ? "t" : "b"); }
       paint();
-      setTimeout(() => { const m = document.querySelector("#dtb.open21 .mb21"); if (m) m.click(); }, 160); // fecha o menu para mostrar a letra no lugar novo
     });
   }
   function paint() {

@@ -208,21 +208,22 @@
   setInterval(build, 600);
   document.addEventListener("pointerdown", e => { if (open && !(e.target.closest && e.target.closest("#dtb"))) setOpen(false); }, true);
   // fechar o menu depois de escolher (menos no volume)
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dm21 [data-d],.dm21 [data-dnd]"); if (b && !/^(mn|pl)$/.test(b.dataset.d || "")) setTimeout(() => setOpen(false), 120); });
+  // rodada 26: escolher algo no menu não fecha mais o menu (só fora dele, no ☰ ou no Esc); Completo e Fechar fecham
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dm21 [data-d]"); if (b && /^(cf|x)$/.test(b.dataset.d || "")) setTimeout(() => setOpen(false), 120); });
+  addEventListener("keydown", e => { if (open && e.key === "Escape") setOpen(false); });
   // (rodada 25: a posição da letra agora é escolhida direto no menu, ver r25.js)
   setInterval(() => { const b = document.querySelector("#dtb [data-d=ly]"); if (!b) return; const on = LS("pd_dly") !== "0"; b.dataset.st = !on ? "off" : de.classList.contains("dlytop") ? "top" : "bot"; }, 500);
   // aparecer e sumir: só perto do mini player (ou no topo, no player completo); some sozinha se o mouse parar de mandar sinal
   function near(x, y) {
     if (full()) return y < 70 && Math.abs(x - innerWidth / 2) < 260;
     const stg = document.getElementById("stg"), pad = 26;
-    return [stg && stg.getBoundingClientRect(), bar && bar.getBoundingClientRect()].some(r => r && r.width && x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad);
+    return [stg && stg.getBoundingClientRect(), bar && bar.getBoundingClientRect(), open && panel && panel.getBoundingClientRect()].some(r => r && r.width && x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad);
   }
   addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; lastMove = performance.now(); }, true);
   setInterval(() => {
     if (!bar || !(desk() || full())) return;
     const idle = performance.now() - lastMove > 2200;
     // menu aberto e o mouse foi embora (ou parou longe): fecha sozinho
-    if (open) { const pr = panel && panel.getBoundingClientRect(), inP = pr && mx > pr.left - 30 && mx < pr.right + 30 && my > pr.top - 50 && my < pr.bottom + 30; if (!inP && !near(mx, my) && (idle || performance.now() - (bar._o21 || 0) > 1500)) setOpen(false); else bar._o21 = performance.now(); }
     const show = open || (!idle && near(mx, my));
     bar.classList.toggle("vis", show); bar.classList.toggle("hid21", !show);
   }, 150);

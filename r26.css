@@ -1,0 +1,91 @@
+/* rodada 26 — tela de início do programa do Windows */
+#ds26{display:none}
+html.desk.dstart #stg>:not(#ds26){display:none!important}
+html.desk.dstart #stg{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.desk.dstart #ds26{display:block}
+#ds26 .dsc{position:relative;width:17em;height:22em;border-radius:1.4em;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;
+ background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--neon,#3ee8ff) 22%,#10161d),#0b0f14 70%);
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16),0 1em 2em rgba(0,0,0,.55),0 0 2.4em color-mix(in srgb,var(--neon,#3ee8ff) 18%,transparent)}
+#ds26 .glow{position:absolute;inset:-30% -20% auto;height:70%;background:conic-gradient(from 200deg at 50% 60%,transparent,color-mix(in srgb,var(--neon,#3ee8ff) 30%,transparent),transparent 40%);filter:blur(1.4em);animation:g26 9s linear infinite;pointer-events:none;opacity:.7}
+@keyframes g26{to{rotate:1turn}}
+/* nasce de uma pílula de pesquisa */
+#ds26 .dsc.born{animation:born26 .75s cubic-bezier(.2,.9,.25,1) both}
+@keyframes born26{0%{clip-path:inset(43% 22% 45% 22% round 99px);filter:brightness(1.6)}35%{clip-path:inset(43% 4% 45% 4% round 99px)}100%{clip-path:inset(0 0 0 0 round 1.4em);filter:none}}
+#ds26 .dsc.born .lg,#ds26 .dsc.born .hi{animation:in26 .6s .35s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes in26{from{opacity:0;transform:translateY(.8em) scale(.9)}}
+#ds26 .top{position:relative;width:100%;display:flex;justify-content:center;align-items:center;transition:all .45s cubic-bezier(.2,.9,.3,1)}
+#ds26 .lg{width:11.5em;height:auto;margin-top:1.2em;filter:drop-shadow(0 0 1em color-mix(in srgb,var(--neon,#3ee8ff) 45%,transparent));transition:width .45s cubic-bezier(.2,.9,.3,1),margin .45s}
+#ds26 .bk{all:unset;position:absolute;left:.7em;top:.8em;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:rgba(255,255,255,.75);opacity:0;pointer-events:none;transition:opacity .3s}
+#ds26 .bk:hover{background:rgba(255,255,255,.1);color:#fff}#ds26 .bk svg{width:1.1em;height:1.1em}
+#ds26 .hi{text-align:center;margin-top:.3em;transition:opacity .3s,max-height .45s;max-height:4em;overflow:hidden}
+#ds26 .hi b{display:block;font:italic 800 1.35em "Exo 2",sans-serif;letter-spacing:-.01em;text-shadow:0 0 .6em color-mix(in srgb,var(--neon,#3ee8ff) 60%,transparent)}
+#ds26 .hi small{font:400 .85em "Chakra Petch",sans-serif;opacity:.7}
+#ds26 .act{display:flex;gap:.6em;margin-top:auto;margin-bottom:1.3em;transition:opacity .3s}
+#ds26 .act button{all:unset;cursor:pointer;display:flex;align-items:center;gap:.45em;height:2.6em;padding:0 1.05em;border-radius:99px;font:600 .9em "Chakra Petch",sans-serif;
+ background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--neon,#3ee8ff) 55%,transparent);transition:background .2s,box-shadow .2s,transform .2s}
+#ds26 .act button:hover{background:color-mix(in srgb,var(--neon,#3ee8ff) 20%,transparent);box-shadow:inset 0 0 0 1.4px var(--neon,#3ee8ff),0 0 1em color-mix(in srgb,var(--neon,#3ee8ff) 40%,transparent);transform:translateY(-1px)}
+#ds26 .act button[data-ds=s]{background:color-mix(in srgb,var(--neon,#3ee8ff) 85%,#fff);color:#06121a;box-shadow:0 0 1.2em color-mix(in srgb,var(--neon,#3ee8ff) 45%,transparent)}
+#ds26 .act svg{width:1.15em;height:1.15em}
+#ds26 .sx{display:none;width:100%;flex:1;min-height:0;flex-direction:column;padding:0 .8em .8em;box-sizing:border-box}
+/* pesquisando ou explorando: o logo encolhe para o topo e a lista aparece */
+#ds26 .dsc:not([data-m=h]) .lg{width:5.2em;margin-top:.55em}
+#ds26 .dsc:not([data-m=h]) .bk{opacity:1;pointer-events:auto}
+#ds26 .dsc:not([data-m=h]) .hi{opacity:0;max-height:0;margin:0}
+#ds26 .dsc:not([data-m=h]) .act{display:none}
+#ds26 .dsc:not([data-m=h]) .sx{display:flex;animation:sx26 .4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes sx26{from{opacity:0;transform:scaleX(.4)}}
+#ds26 .sxh #sf{all:unset;display:flex;width:100%;box-sizing:border-box;margin:.45em 0 .5em}
+#ds26 .sxh #sf>:not(input){display:none}
+#ds26 #sq{all:unset;width:100%;box-sizing:border-box;height:2.4em;padding:0 1em 0 2.4em;border-radius:99px;font:500 .92em "Chakra Petch",sans-serif;color:#fff;
+ background:rgba(255,255,255,.08) no-repeat .85em 50%/1em url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%233ee8ff' stroke-width='2.4' stroke-linecap='round' d='M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20'/%3E%3C/svg%3E");
+ box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--neon,#3ee8ff) 55%,transparent)}
+#ds26 #sq::placeholder{color:rgba(255,255,255,.5)}
+#ds26 .ds26l{flex:1;min-height:0;overflow:hidden;display:flex}
+#ds26 #res{width:100%!important;margin:0!important;max-height:none!important;height:100%;overflow-y:auto;display:flex!important;flex-direction:column;gap:.3em;scrollbar-width:thin;padding:0!important}
+#ds26 #res .lbl{margin:.1em .3em .2em;font:700 .66em "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.55}
+#ds26 #res button{all:unset;cursor:pointer;display:flex;align-items:center;gap:.6em;padding:.32em .45em;border-radius:.7em;box-shadow:none!important;background:transparent!important;flex:none}
+#ds26 #res button:before{display:none}
+#ds26 #res button:hover{background:rgba(255,255,255,.09)!important}
+#ds26 #res i{width:2.3em;height:2.3em;border-radius:.45em;flex:none;background-size:cover;background-color:#1c232b}
+#ds26 #res span{min-width:0}#ds26 #res b{display:block;font:700 .85em "Chakra Petch",sans-serif;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ds26 #res small{display:block;font:400 .74em "Chakra Petch",sans-serif;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ds26 .lgin{position:absolute;left:.8em;right:.8em;bottom:.7em;display:flex;align-items:center;gap:.5em;padding:.45em .5em .45em .8em;border-radius:.8em;background:rgba(8,12,16,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font:400 .72em "Chakra Petch",sans-serif}
+#ds26 .lgin[hidden]{display:none}
+#ds26 .lgin button{all:unset;cursor:pointer;margin-left:auto;padding:.35em .8em;border-radius:99px;background:var(--neon,#3ee8ff);color:#06121a;font-weight:700}
+/* menu ☰ com Início: 4 colunas × 3 linhas */
+html #dtb.open21 .dm21>[data-d26]{order:0!important}
+#dtb .dm21 [data-d26]::after{content:"Início"!important}
+html #dtb.open21 .dm21 [data-dnd]{grid-column:4;grid-row:2}
+html #dtb.open21 .dm21 [data-d=x]{grid-column:4!important;grid-row:3!important;height:28px!important;flex-direction:row!important;gap:5px!important}
+html #dtb.open21 .dm21 .pvol{grid-column:1/4!important;grid-row:3!important}
+/* baralho: carta que sai voando no arrasto */
+#stg[data-st=baralho] .bgo{background:linear-gradient(180deg,#24272d,#16181c);z-index:6;pointer-events:none}
+#stg[data-st=baralho] .bgo>.bcv{bottom:auto;height:56%;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+/* holograma: sem disco. Só a luz: um ponto que pinga e ondas que se abrem como gota na água, com raios finos girando */
+#stg[data-st=holo] .base{width:10.5em!important;height:2.5em!important;margin-top:.1em!important;border-radius:50%!important;background:none!important;box-shadow:none!important;overflow:visible!important;position:relative}
+#stg[data-st=holo] .base:before{content:"";position:absolute;left:50%;top:50%;width:.55em;height:.3em;translate:-50% -50%;border-radius:50%;
+ background:radial-gradient(#fff 0 30%,var(--neon,var(--a)) 60%,transparent 72%);box-shadow:0 0 .8em .25em color-mix(in srgb,var(--neon,var(--a)) 70%,transparent),0 0 2.2em .6em color-mix(in srgb,var(--neon,var(--a)) 35%,transparent);animation:drop26 2.4s ease-in-out infinite}
+@keyframes drop26{0%,100%{scale:1}8%{scale:1.6}20%{scale:.9}}
+#stg[data-st=holo] .base:after{content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;translate:-50% -50%;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--neon,var(--a)) 55%,transparent) 0 1.2deg,transparent 1.2deg 9deg);
+ -webkit-mask:radial-gradient(closest-side,transparent 12%,#000 26%,rgba(0,0,0,.5) 55%,transparent 78%);mask:radial-gradient(closest-side,transparent 12%,#000 26%,rgba(0,0,0,.5) 55%,transparent 78%);
+ animation:rays26 14s linear infinite;opacity:.8;filter:blur(.4px)}
+@keyframes rays26{to{rotate:1turn}}
+#stg[data-st=holo] .base i{border:0!important;width:100%!important;height:100%!important;scale:0;opacity:0;animation:rip26 2.4s cubic-bezier(.2,.6,.35,1) infinite!important;
+ box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--neon,var(--a)) 85%,#fff),0 0 .7em color-mix(in srgb,var(--neon,var(--a)) 55%,transparent),inset 0 0 .7em color-mix(in srgb,var(--neon,var(--a)) 35%,transparent)}
+#stg[data-st=holo] .base .r2{animation-delay:.8s!important}#stg[data-st=holo] .base .r3{animation-delay:1.6s!important}
+@keyframes rip26{0%{scale:.06;opacity:0}10%{opacity:1}100%{scale:1.15;opacity:0}}
+#stg:not(.pl)[data-st=holo] .base i,#stg:not(.pl)[data-st=holo] .base:before{animation-play-state:paused!important}
+html #dtb.open21 .dm21 .pvol{min-width:0!important;overflow:hidden!important;gap:6px!important;padding:0 6px!important}
+html #dtb.open21 .dm21 .pvol input{min-width:0!important;flex:1 1 auto!important}
+html #dtb.open21 .dm21 .pvol span,html #dtb.open21 .dm21 .pvol b,html #dtb.open21 .dm21 .pvol output{font-size:10px!important;flex:none}
+html #dtb.open21 .dm21 [data-d=x]::after{font-size:10px!important}
+/* a pílula de pesquisa de onde o cartão nasce */
+#ds26 .pill{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:.5em;font:600 .9em "Chakra Petch",sans-serif;color:#06121a;
+ padding:0 1.2em;height:2.6em;border-radius:99px;background:color-mix(in srgb,var(--neon,#3ee8ff) 85%,#fff);opacity:0;pointer-events:none;white-space:nowrap}
+#ds26 .pill svg{width:1.1em;height:1.1em}
+#ds26 .dsc.born .pill{animation:pill26 .75s ease both}
+@keyframes pill26{0%,30%{opacity:1;scale:1}55%{opacity:0;scale:1.15}100%{opacity:0}}
+#ds26 .dsc.born .glow{animation:g26 9s linear infinite,gl26 .9s ease both}
+@keyframes gl26{0%,40%{opacity:0}}
+html.desk.dstart #stg::before,html.desk.dstart #stg::after{display:none!important}
