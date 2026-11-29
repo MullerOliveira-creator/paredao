@@ -8,18 +8,18 @@
   let ready = null;
   const need = () => ready || (ready = new Promise((ok, no) => {
     if (window.PD3D) return ok(PD3D);
-    const s = document.createElement("script"); s.src = "pd3d.js?v=3"; s.onload = () => window.PD3D && PD3D.ok ? ok(PD3D) : no(); s.onerror = no; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "pd3d.js?v=4"; s.onload = () => window.PD3D && PD3D.ok ? ok(PD3D) : no(); s.onerror = no; document.head.appendChild(s);
   }));
   const txt = () => de.classList.contains("pride") ? "marca-orgulho-texto.webp" : "marca-texto.webp";
   // no tema Orgulho entra o unicórnio 3D (o modelo já traz o letreiro PAREDÃO); nos outros, o cavalo
   // o cavalo 3D volta quando chegar o modelo pintado igual ao logo 2D; até lá, no tema normal fica o logo 2D
-  const model = () => de.classList.contains("pride") ? "unicornio3d.glb" : null;
+  const model = () => de.classList.contains("pride") ? "unicornio3d.glb" : "cavalo3d.glb";
   const lite = () => de.classList.contains("lite") && /Silk|AFT|Tizen|Web0S|SmartTV/i.test(navigator.userAgent); // TV e Echo: fica o logo plano
   function logo3d(box, cls) {
     if (!box || box.querySelector(":scope > .h3d") || lite() || !model()) return;
-    const w = document.createElement("div"); w.className = "h3d " + (cls || ""); w.dataset.m = model(); w.classList.toggle("uni", w.dataset.m === "unicornio3d.glb");
+    const w = document.createElement("div"); w.className = "h3d " + (cls || ""); w.dataset.m = model(); w.classList.add("uni"); // os dois modelos 3D já trazem o letreiro
     w.innerHTML = `<div class="h3v"></div><img class="h3t" alt="Paredão" src="${txt()}">`; box.appendChild(w);
-    need().then(P => { const h = P.mount(w.querySelector(".h3v"), { url: w.dataset.m, beat: () => (typeof S !== "undefined" && S.p) ? 0.8 : 0.35, onload: () => box.classList.add("h3on"), onfail: () => w.remove() }); w._h = h; })
+    need().then(P => { const h = P.mount(w.querySelector(".h3v"), { url: w.dataset.m, beat: () => (typeof S !== "undefined" && S.p) ? 0.8 : 0.35, playing: () => typeof S !== "undefined" && !!S.p, onload: () => box.classList.add("h3on"), onfail: () => w.remove() }); w._h = h; })
       .catch(() => w.remove());
   }
   // tela inicial do site
@@ -48,6 +48,6 @@
     if (stg.dataset.st === "cavalo3d") stg.classList.toggle("pl", typeof S !== "undefined" && !!S.p);
     if (mp && mp.el && mp.el !== host) { try { mp.h && mp.h.destroy(); } catch (e) {} mp = null; }
     if (host && !mp && !model()) { host.classList.add("pd3d-fail"); }
-    if (host && !mp && model()) { host.classList.remove("pd3d-fail"); const m = model(); host.querySelectorAll("canvas").forEach(c => c.remove()); mp = { el: host, m }; need().then(P => { if (mp && mp.el === host) mp.h = P.mount(host, { url: m, dist: 0.95, beat: () => (typeof S !== "undefined" && S.p) ? 0.9 : 0.3 }); }).catch(() => host.classList.add("pd3d-fail")); }
+    if (host && !mp && model()) { host.classList.remove("pd3d-fail"); const m = model(); host.querySelectorAll("canvas").forEach(c => c.remove()); mp = { el: host, m }; need().then(P => { if (mp && mp.el === host) mp.h = P.mount(host, { url: m, dist: 0.95, beat: () => (typeof S !== "undefined" && S.p) ? 0.9 : 0.3, playing: () => typeof S !== "undefined" && !!S.p }); }).catch(() => host.classList.add("pd3d-fail")); }
   }, 500);
 })();
