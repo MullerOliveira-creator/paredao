@@ -1,0 +1,44 @@
+name: Programa de Windows
+
+# Monta o .exe do Paredão Player sempre que algo muda em programa-windows/
+# e publica em "Releases" (página de downloads do repositório).
+on:
+  push:
+    branches: [main]
+    paths: ["programa-windows/**", ".github/workflows/programa-windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  montar:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: programa-windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        run: npm ci
+      - name: Montar o .exe
+        run: npm run dist
+      - name: Ler a versão
+        id: v
+        shell: bash
+        run: echo "ver=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Publicar na página de downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v${{ steps.v.outputs.ver }}
+          name: Paredão Player para Windows ${{ steps.v.outputs.ver }}
+          body: |
+            Baixe o **portátil** (abre direto, sem instalar) ou o **instalador** (cria atalho no menu Iniciar).
+            Se o Windows avisar "o Windows protegeu o computador": Mais informações → Executar assim mesmo.
+          files: |
+            programa-windows/dist/Paredao-Player-*-portatil.exe
+            programa-windows/dist/Paredao-Player-*-instalador.exe
+          make_latest: true

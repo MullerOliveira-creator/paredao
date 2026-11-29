@@ -1,0 +1,107 @@
+// Paredão Player para Windows: abre o site do Paredão numa janela sem fundo, sem moldura e sempre por cima.
+// Versão 1.2: tela cheia de verdade, passagem suave entre mini e tela cheia, aumentar/diminuir sem trancos,
+// janela sempre dentro da tela e tamanho mínimo (nada amontoado).
+const { app, BrowserWindow, ipcMain, shell, screen } = require("electron");
+const path = require("path"), fs = require("fs");
+const SITE = process.env.PAREDAO_URL || "https://horadoshow.com/paredao/";
+const ALLOW = ["horadoshow.com", "www.horadoshow.com", "mulleroliveira-creator.github.io", "accounts.spotify.com", "127.0.0.1", "localhost"];
+const ZMIN = .5, ZMAX = 2.5, MINW = 160, MINH = 140, KEEP = 48; // KEEP: quanto da janela precisa ficar à vista
+let win = null, z = 1, zShown = 1, full = false, fitWH = [380, 400], miniBounds = null, anim = null;
+const stateFile = () => path.join(app.getPath("userData"), "janela.json");
+function load() { try { return JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch (e) { return {}; } }
+function save() { try { const b = miniBounds || (win && win.getBounds()); fs.writeFileSync(stateFile(), JSON.stringify({ x: b.x, y: b.y, z })); } catch (e) {} }
+
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on("second-instance", () => { if (win) { win.show(); win.focus(); } });
+
+// mantém a janela dentro da área útil da tela em que ela está (sem ir para baixo da barra de tarefas)
+function inside(b, whole) {
+  const wa = screen.getDisplayMatching(b).workArea;
+  const w = Math.min(b.width, wa.width), h = Math.min(b.height, wa.height);
+  let x = b.x, y = b.y;
+  if (whole) { x = Math.max(wa.x, Math.min(wa.x + wa.width - w, x)); y = Math.max(wa.y, Math.min(wa.y + wa.height - h, y)); }
+  else { x = Math.max(wa.x - w + KEEP, Math.min(wa.x + wa.width - KEEP, x)); y = Math.max(wa.y, Math.min(wa.y + wa.height - KEEP, y)); }
+  return { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h) };
+}
+// anima a janela até um retângulo (e o zoom até um valor), em ~16 ms por passo
+const ease = t => 1 - Math.pow(1 - t, 3);
+function animate(to, zTo, ms, done) {
+  if (anim) clearInterval(anim);
+  const from = win.getBounds(), z0 = zShown, t0 = Date.now();
+  anim = setInterval(() => {
+    if (!win || win.isDestroyed()) return clearInterval(anim);
+    const p = Math.min(1, (Date.now() - t0) / ms), e = ease(p);
+    const b = { x: Math.round(from.x + (to.x - from.x) * e), y: Math.round(from.y + (to.y - from.y) * e), width: Math.round(from.width + (to.width - from.width) * e), height: Math.round(from.height + (to.height - from.height) * e) };
+    win.setBounds(b);
+    if (zTo != null) { zShown = z0 + (zTo - z0) * e; win.webContents.setZoomFactor(zShown); }
+    if (p >= 1) { clearInterval(anim); anim = null; if (done) done(); }
+  }, 16);
+}
+
+function create() {
+  const st = load(); z = zShown = Math.max(ZMIN, Math.min(ZMAX, st.z || 1));
+  const wa = screen.getPrimaryDisplay().workArea;
+  const start = inside({ width: 420, height: 440, x: st.x != null ? st.x : wa.x + wa.width - 460, y: st.y != null ? st.y : wa.y + wa.height - 480 }, true);
+  win = new BrowserWindow({
+    ...start,
+    transparent: true, frame: false, backgroundColor: "#00000000", hasShadow: false, resizable: false, alwaysOnTop: true,
+    minWidth: MINW, minHeight: MINH,
+    title: "Paredão Player", icon: path.join(__dirname, "icon.png"),
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  win.setAlwaysOnTop(true, "floating");
+  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.2");
+  // links de fora (Genius, Last.fm, etc.) abrem no navegador; login do Spotify fica aqui dentro
+  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
+  const guard = (e, url) => { try { const h = new URL(url).hostname; if (!ALLOW.includes(h)) { e.preventDefault(); shell.openExternal(url); } } catch (er) { e.preventDefault(); } };
+  win.webContents.on("will-navigate", guard);
+  win.webContents.on("did-finish-load", () => { zShown = full ? 1 : z; win.webContents.setZoomFactor(zShown); });
+  // soltou a janela fora da tela: ela volta para dentro, deslizando
+  win.on("moved", () => {
+    if (full || anim) return;
+    const b = win.getBounds(), ok = inside(b, false);
+    if (ok.x !== b.x || ok.y !== b.y) animate(ok, null, 180, () => { miniBounds = win.getBounds(); save(); });
+    else { miniBounds = b; save(); }
+  });
+  screen.on("display-removed", () => { if (win && !full) win.setBounds(inside(win.getBounds(), true)); });
+  win.loadURL(SITE);
+}
+function miniRect(zz) {
+  const [w, h] = fitWH, b = anim && miniBounds ? miniBounds : win.getBounds();
+  const W = Math.max(MINW, Math.round(w * zz)), H = Math.max(MINH, Math.round(h * zz));
+  // cresce/encolhe mantendo o centro no lugar, sem sair da tela
+  return inside({ x: Math.round(b.x + (b.width - W) / 2), y: Math.round(b.y + (b.height - H) / 2), width: W, height: H }, true);
+}
+ipcMain.on("pd", (e, cmd, v) => {
+  if (!win || e.sender !== win.webContents) return;
+  if (cmd === "close") { save(); app.quit(); }
+  else if (cmd === "zoom") {
+    if (full) return;
+    z = Math.max(ZMIN, Math.min(ZMAX, +(z + (+v || 0)).toFixed(2)));
+    const r = miniRect(z); miniBounds = r; animate(r, z, 160, save);
+  }
+  else if (cmd === "fit") {
+    if (full || !v) return;
+    const w = Math.max(MINW, Math.min(1400, +v.w || 0)), h = Math.max(MINH, Math.min(1200, +v.h || 0));
+    if (w === fitWH[0] && h === fitWH[1]) return;
+    fitWH = [w, h]; const r = miniRect(z); miniBounds = r; animate(r, null, 140);
+  }
+  else if (cmd === "mouse") { if (full) win.setIgnoreMouseEvents(false); else win.setIgnoreMouseEvents(!!v, { forward: true }); }
+  else if (cmd === "full") {
+    const want = !!v; if (want === full) return; full = want;
+    if (full) {
+      // o mini player "se joga para a frente" e vira a tela inteira (área útil, sem cobrir a barra de tarefas)
+      miniBounds = win.getBounds(); win.setIgnoreMouseEvents(false); win.setAlwaysOnTop(false);
+      win.setResizable(true); win.setMinimumSize(900, 600);
+      const wa = screen.getDisplayMatching(miniBounds).workArea;
+      animate({ x: wa.x, y: wa.y, width: wa.width, height: wa.height }, 1, 260);
+    } else {
+      win.setMinimumSize(MINW, MINH); win.setResizable(false);
+      win.setAlwaysOnTop(true, "floating");
+      const r = miniBounds ? inside(miniBounds, true) : miniRect(z);
+      animate(r, z, 240, () => { miniBounds = win.getBounds(); save(); });
+    }
+  }
+});
+app.whenReady().then(create);
+app.on("window-all-closed", () => app.quit());

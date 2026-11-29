@@ -1,0 +1,42 @@
+{
+  "name": "paredao-desktop",
+  "productName": "Paredão Player",
+  "version": "1.2.0",
+  "description": "Mini player do Paredão solto na área de trabalho, sem fundo e sempre por cima.",
+  "main": "main.js",
+  "author": "Muller Oliveira",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "io.github.mulleroliveira.paredao",
+    "productName": "Paredão Player",
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "signAndEditExecutable": false,
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Paredão Player",
+      "artifactName": "Paredao-Player-${version}-instalador.exe"
+    },
+    "portable": {
+      "artifactName": "Paredao-Player-${version}-portatil.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}
