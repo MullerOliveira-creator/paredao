@@ -18,10 +18,10 @@
   }
   function show() {
     open = true; ov.querySelector(".sl").appendChild(sf); ov.querySelector(".rl").appendChild(res);
-    sf.classList.add("open"); res.innerHTML = ""; sq.value = ""; ov.classList.add("on");
+    sf.classList.add("open"); res.innerHTML = ""; sq.value = ""; ov.classList.add("on"); document.body.classList.add("ps27on");
     setTimeout(() => sq.focus({ preventScroll: true }), 120);
   }
-  function hide() { if (!open) return; open = false; ov.classList.remove("on"); setTimeout(() => { if (!open) back(); }, 260); }
+  function hide() { if (!open) return; open = false; ov.classList.remove("on"); document.body.classList.remove("ps27on"); setTimeout(() => { if (!open) back(); }, 260); }
   window.PD_PSEARCH = { show, hide };
   ov.addEventListener("click", e => {
     if (e.target === ov || e.target.closest(".x")) { hide(); return; }
