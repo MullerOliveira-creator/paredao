@@ -35,6 +35,7 @@
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-a=sr21]"); if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault();
+    if (window.PD_PSEARCH) { PD_PSEARCH.show(); return; } // rodada 27: busca por cima do player
     try { scr("home"); setTimeout(() => { try { openS(); } catch (er) {} }, 350); } catch (er) {}
   }, true);
 })();
