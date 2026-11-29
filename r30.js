@@ -8,7 +8,7 @@
   let ready = null;
   const need = () => ready || (ready = new Promise((ok, no) => {
     if (window.PD3D) return ok(PD3D);
-    const s = document.createElement("script"); s.src = "pd3d.js?v=4"; s.onload = () => window.PD3D && PD3D.ok ? ok(PD3D) : no(); s.onerror = no; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "pd3d.js?v=5"; s.onload = () => window.PD3D && PD3D.ok ? ok(PD3D) : no(); s.onerror = no; document.head.appendChild(s);
   }));
   const txt = () => de.classList.contains("pride") ? "marca-orgulho-texto.webp" : "marca-texto.webp";
   // no tema Orgulho entra o unicórnio 3D (o modelo já traz o letreiro PAREDÃO); nos outros, o cavalo

@@ -10,3 +10,8 @@ html.pride #home .mkw{animation:pr28 9s linear infinite}
 @keyframes pr28{to{--hr0:360deg}}
 html.pride #home .mkw .smk{filter:blur(4px) hue-rotate(calc(var(--hr,0deg) + var(--hr0,0deg))) drop-shadow(0 0 10px rgba(255,255,255,.35))!important}
 html.pride #home .mk{filter:drop-shadow(0 0 22px rgba(255,79,216,.35)) drop-shadow(0 0 40px rgba(10,165,255,.25))!important}
+#cfgpal [data-pr31] i{background:conic-gradient(from 90deg,#ff2d55,#ffb400,#3cff6e,#19e3ff,#7a5cff,#ff2dd4,#ff2d55)!important;box-shadow:0 0 10px rgba(176,108,255,.6);border-radius:50%}
+/* brilho de neon em volta do cavalo 3D (no lugar do "bloom"), na cor do tema ou em arco-íris */
+.h3d canvas.pd3d,#stg[data-st=cavalo3d] .c3v canvas{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--neon,var(--a)) 55%,transparent))}
+html.rain .h3d canvas.pd3d,html.rain #stg[data-st=cavalo3d] .c3v canvas{animation:rn31 6s linear infinite}
+@keyframes rn31{0%{filter:drop-shadow(0 0 12px rgba(255,45,85,.5))}33%{filter:drop-shadow(0 0 12px rgba(60,255,110,.5))}66%{filter:drop-shadow(0 0 12px rgba(25,227,255,.5))}100%{filter:drop-shadow(0 0 12px rgba(255,45,85,.5))}}
