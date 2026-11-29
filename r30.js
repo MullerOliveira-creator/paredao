@@ -8,12 +8,12 @@
   let ready = null;
   const need = () => ready || (ready = new Promise((ok, no) => {
     if (window.PD3D) return ok(PD3D);
-    const s = document.createElement("script"); s.src = "pd3d.js?v=5"; s.onload = () => window.PD3D && PD3D.ok ? ok(PD3D) : no(); s.onerror = no; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "pd3d.js?v=6"; s.onload = () => window.PD3D && PD3D.ok ? ok(PD3D) : no(); s.onerror = no; document.head.appendChild(s);
   }));
   const txt = () => de.classList.contains("pride") ? "marca-orgulho-texto.webp" : "marca-texto.webp";
   // no tema Orgulho entra o unicórnio 3D (o modelo já traz o letreiro PAREDÃO); nos outros, o cavalo
   // o cavalo 3D volta quando chegar o modelo pintado igual ao logo 2D; até lá, no tema normal fica o logo 2D
-  const model = () => de.classList.contains("pride") ? "unicornio3d.glb" : "cavalo3d.glb";
+  const model = () => de.classList.contains("pride") ? "unicornio3d.glb" : "paredao3d.glb";
   const lite = () => de.classList.contains("lite") && /Silk|AFT|Tizen|Web0S|SmartTV/i.test(navigator.userAgent); // TV e Echo: fica o logo plano
   function logo3d(box, cls) {
     if (!box || box.querySelector(":scope > .h3d") || lite() || !model()) return;
