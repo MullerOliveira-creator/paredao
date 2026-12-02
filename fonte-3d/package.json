@@ -1,0 +1,12 @@
+{
+  "name": "paredao-motor-3d",
+  "private": true,
+  "description": "Fonte do motor 3D do Paredão (gera o ../pd3d.js)",
+  "scripts": {
+    "build": "esbuild pd3d.src.js --bundle --minify --format=iife --banner:js=\"/*! Paredão 3D. Inclui three.js (MIT, ver fonte-3d/LICENCA-three.txt) */\" --outfile=../pd3d.js"
+  },
+  "devDependencies": {
+    "three": "0.170.0",
+    "esbuild": "0.24.2"
+  }
+}
