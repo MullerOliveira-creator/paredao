@@ -13,7 +13,10 @@
   const txt = () => de.classList.contains("pride") ? "marca-orgulho-texto.webp" : "marca-texto.webp";
   // no tema Orgulho entra o unicórnio 3D (o modelo já traz o letreiro PAREDÃO); nos outros, o cavalo
   // o cavalo 3D volta quando chegar o modelo pintado igual ao logo 2D; até lá, no tema normal fica o logo 2D
-  const model = () => de.classList.contains("pride") ? "unicornio3d.glb" : "paredao3d.glb";
+  // Rodada 31: o logo voltou a ser 2D (com os efeitos de cor de antes). O motor 3D fica guardado em fonte-3d/
+  // para uso futuro; para religar, troque LOGO3D para true.
+  const LOGO3D = false;
+  const model = () => !LOGO3D ? null : de.classList.contains("pride") ? "unicornio3d.glb" : "paredao3d.glb";
   const lite = () => de.classList.contains("lite") && /Silk|AFT|Tizen|Web0S|SmartTV/i.test(navigator.userAgent); // TV e Echo: fica o logo plano
   function logo3d(box, cls) {
     if (!box || box.querySelector(":scope > .h3d") || lite() || !model()) return;
@@ -39,7 +42,7 @@
   const LAB = { pv: "Anterior", pp: "Tocar ou pausar", nx: "Próxima" };
   const B = (a, c) => `<button type="button" class="sab ${c || ""}" data-sa="${a}" aria-label="${LAB[a]}" title="${LAB[a]}">${svg(a)}</button>`;
   STAGE.tpl.cavalo3d = `<div class="c3w"><div class="c3v"></div><div class="c3t"><b data-f="t"></b><small data-f="a"></small></div><div class="c3c">${B("pv")}${B("pp", "big")}${B("nx")}</div></div>`;
-  if (!STAGE.list.some(s => s[0] === "cavalo3d")) STAGE.list.push(["cavalo3d", "Cavalo 3D"]);
+  if (!STAGE.list.some(s => s[0] === "cavalo3d")) STAGE.list.push(["cavalo3d", "Logo Paredão"]);
   if (STAGE.v0 === "cavalo3d" && STAGE.cur() !== "cavalo3d") STAGE.set("cavalo3d");
 
   setInterval(() => {

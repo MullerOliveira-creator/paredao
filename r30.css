@@ -37,3 +37,5 @@ html.pride #stg[data-st=cavalo3d] .c3v{height:14em}
 /* sem modelo 3D no tema: o mini player mostra o logo flutuando */
 #stg[data-st=cavalo3d] .c3v.pd3d-fail{animation:fl30 4s ease-in-out infinite;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--neon,var(--a)) 45%,transparent))}
 @keyframes fl30{50%{transform:translateY(-6px) rotate(1deg)}}
+/* Rodada 31: mini player do logo em 2D — o logo flutua com brilho na cor do tema; no Orgulho, o unicórnio */
+html.pride #stg[data-st=cavalo3d] .c3v.pd3d-fail{background-image:url(marca-orgulho.webp)}
