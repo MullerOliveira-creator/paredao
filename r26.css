@@ -89,3 +89,21 @@ html #dtb.open21 .dm21 [data-d=x]::after{font-size:10px!important}
 #ds26 .dsc.born .glow{animation:g26 9s linear infinite,gl26 .9s ease both}
 @keyframes gl26{0%,40%{opacity:0}}
 html.desk.dstart #stg::before,html.desk.dstart #stg::after{display:none!important}
+
+/* abertura em mistura (03/12): sem cartão, sombra só atrás do logo; na busca, vidro escuro só atrás da lista e a mesma busca do site, com a lupa de IA à direita */
+#ds26 .dsc[data-m=h]{background:radial-gradient(52% 44% at 50% 40%,rgba(6,12,18,.92),rgba(6,12,18,.62) 58%,transparent 100%)!important;box-shadow:none!important}
+#ds26 .dsc{box-shadow:none!important}
+#ds26 .glow{inset:4% 14% auto!important;height:44%!important;border-radius:50%;opacity:.55!important}
+#ds26 .lg{filter:drop-shadow(0 0 1em color-mix(in srgb,var(--neon,#3ee8ff) 45%,transparent))!important}
+#ds26 .hi small{opacity:1!important;color:#fff;-webkit-text-stroke:.18em rgba(3,7,12,.7);paint-order:stroke fill}
+#ds26 .act button[data-ds=e]{background:rgba(8,12,18,.72)!important}#ds26 .act button{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--neon,#3ee8ff) 70%,transparent),0 .3em 1em rgba(0,0,0,.45)!important}
+#ds26 .dsc:not([data-m=h]){background:radial-gradient(42% 13% at 50% 8%,rgba(6,12,18,.88),rgba(6,12,18,.5) 60%,transparent 100%)!important}
+#ds26 .dsc:not([data-m=h]) .glow{display:none}
+#ds26 .dsc:not([data-m=h]) .sx{background:rgba(8,12,18,.93);border-radius:1.1em;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neon,#3ee8ff) 30%,transparent),0 .6em 1.6em rgba(0,0,0,.4);margin:.2em .5em 3.6em;width:auto;padding-top:.15em}
+#ds26 .lgin{background:rgba(8,12,18,.9)!important}
+#ds26 .sxh #sf{display:flex!important;align-items:center;height:2.6em;border-radius:99px!important;overflow:hidden;outline:0!important;border:0!important;background:linear-gradient(180deg,var(--g1,#10364a),var(--g2,#061a28) 62%,var(--g3,#082030))!important;box-shadow:inset 0 0 0 1.5px var(--rim,rgba(160,235,250,.85)),0 0 14px var(--glow,rgba(31,211,242,.35))!important}
+#ds26 .sxh #sf>button.lens{display:grid!important;place-items:center;width:2.7em;height:2.7em;flex:none;background:none!important;border:0;box-shadow:none!important;padding:0;margin:0}
+#ds26 .sxh #sf>button.lens svg{width:1.55em;height:1.55em}
+#ds26 #sq{flex:1;height:auto!important;align-self:center;line-height:1.3!important;padding:0 0 0 1.1em!important;background:none!important;box-shadow:none!important;font:italic 700 .8em "Exo 2",sans-serif!important;opacity:1!important}
+#ds26 #sq::placeholder{color:#eaf7fb!important}
+#ds26 .dsc[data-m=s] .sx:not(:has(#res button)){flex:none}

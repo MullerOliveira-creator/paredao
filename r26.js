@@ -27,7 +27,7 @@
   }
   function setMode(m) {
     mode = m; card.dataset.m = m;
-    if (m === "s") { putSearch(true); res.innerHTML = ""; if (sq) { sq.value = ""; sq.placeholder = "Música ou artista…"; setTimeout(() => sq.focus(), 260); } }
+    if (m === "s") { putSearch(true); res.innerHTML = ""; if (sq) { sq.value = ""; sq.placeholder = "Busque sua música, artista..."; setTimeout(() => sq.focus(), 260); } }
     else if (m === "e") { putSearch(true); explore(); }
     box.querySelector(".lgin").hidden = spOn() || m === "h";
   }
@@ -39,7 +39,7 @@
       if (window.PD_PEND) P.forEach(o => { const i = PD_PEND(o); if (i >= 0 && !ks.includes(i)) ks.push(i); }); } catch (e) {}
     if (!ks.length && typeof T !== "undefined") ks = T.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 8);
     ks = ks.sort(() => Math.random() - .5).slice(0, 10);
-    if (sq) { sq.value = ""; sq.placeholder = "Ou pesquise aqui…"; }
+    if (sq) { sq.value = ""; sq.placeholder = "Busque sua música, artista..."; }
     res.innerHTML = `<p class="lbl">Descobertas para você</p>` + ks.map(i => { let u = ""; try { u = art(i).u; } catch (e) {} const t = T[i] || ["", ""];
       return `<button type="button" data-k="${i}"><i style="background-image:url(${u})"></i><span><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span></button>`; }).join("");
   }
