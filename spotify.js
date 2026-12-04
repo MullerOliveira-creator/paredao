@@ -313,21 +313,41 @@ html.light #cfgb{color:#0c2533}
   };
   const volSet = new Set();
   const curDev = () => SPOT.devs.find(d => d.id === (SPOT.target || SPOT.dev)) || null;
+  // volume lembrado por aparelho (o tocador deste navegador muda de código a cada vez que nasce, por isso vale o nome "este navegador")
+  const volKey = id => "pd_vol:" + (id === SPOT.dev ? "este" : id);
+  const volGet = id => { const v = parseFloat(LS.get(volKey(id))); return v >= 0 && v <= 1 ? v : null; };
+  const volPut = (id, v) => { if (id) LS.set(volKey(id), String(Math.max(0, Math.min(1, v)))); };
+  SPOT.volSaved = () => volGet(SPOT.dev || "este");
   async function firstVolume() {
     const id = SPOT.target || SPOT.dev; if (!id || volSet.has(id)) return;
     volSet.add(id);
     const d = curDev(); if (d && d.supports_volume === false) return;
-    S.v = .1; S.m = 0; SPOT.vt = Date.now();
-    if (id === SPOT.dev && SPOT.player) SPOT.player.setVolume(.1).catch(() => {});
-    else api("PUT", "/me/player/volume", null, { volume_percent: 10, device_id: id }).catch(() => {});
+    // 10% (volume seguro) só na primeira vez neste aparelho; depois, o último volume que você escolheu nele
+    const v = volGet(id); const vv = v == null ? .1 : v;
+    S.v = vv; S.m = 0; SPOT.vt = Date.now();
+    if (id === SPOT.dev && SPOT.player) SPOT.player.setVolume(vv).catch(() => {});
+    else api("PUT", "/me/player/volume", null, { volume_percent: Math.round(vv * 100), device_id: id }).catch(() => {});
+    if (v == null) volPut(id, vv);
+  }
+  // regra: nunca acordar um aparelho que você não escolheu. Sem aparelho escolhido, o Paredão pergunta onde tocar.
+  SPOT.pending = null;
+  function askWhere(job) {
+    SPOT.pending = job;
+    S.p = 0; // nada tocou ainda: a tela não pode mostrar como tocando
+    say("Escolha onde tocar: toque no aparelho na lista “Tocar em…”.");
+    // no mini player do programa do Windows a lista fica escondida: abre o player completo para você escolher
+    try { const de = document.documentElement, cf = document.querySelector("[data-d=cf]"); if (de.classList.contains("desk") && !de.classList.contains("deskfull") && cf) cf.click(); } catch (e) {}
+    try { refreshDevices(); setTimeout(() => dm.classList.add("on"), 400); } catch (e) {}
   }
   SPOT.play = (k, rest) => {
     const uris = [k].concat(rest || []).map(i => SP[i] && SP[i].uri).filter(Boolean).slice(0, 50);
     if (!uris.length) return;
+    if (!tgt()) return askWhere({ uris });
     api("PUT", "/me/player/play", { uris }, tgt()).then(firstVolume).catch(fail);
   };
   SPOT.setPlay = on => {
     if (sdkActive()) { (on ? SPOT.player.resume() : SPOT.player.pause()).catch(() => {}); return; }
+    if (on && !tgt()) return askWhere({ resume: true });
     api("PUT", on ? "/me/player/play" : "/me/player/pause", null, tgt()).catch(fail);
   };
   SPOT.shuffle = on => { api("PUT", "/me/player/shuffle", null, Object.assign({ state: !!on }, tgt() || {})).catch(fail); };
@@ -342,6 +362,7 @@ html.light #cfgb{color:#0c2533}
     const d = curDev();
     if (d && d.supports_volume === false && !sdkActive()) { if (Date.now() - noVolSaid > 8000) { noVolSaid = Date.now(); say(d.name + " não aceita controle de volume pelo Spotify. Use o volume do próprio aparelho."); } return; }
     vTimer = setTimeout(() => {
+      volPut(SPOT.target || SPOT.dev, v);
       if (sdkActive()) { SPOT.player.setVolume(Math.max(0, Math.min(1, v))).catch(() => {}); return; }
       api("PUT", "/me/player/volume", null, Object.assign({ volume_percent: Math.round(v * 100) }, tgt() || {})).catch(fail);
       const d = curDev(); if (d) d.volume_percent = Math.round(v * 100);
@@ -374,12 +395,16 @@ html.light #cfgb{color:#0c2533}
     api("POST", "/me/player/queue", null, Object.assign({ uri: m.uri }, tgt() || {})).then(() => SPOT.fetchQueue(800)).catch(fail);
     return true;
   };
-  SPOT.playContext = uri => { api("PUT", "/me/player/play", { context_uri: uri }, tgt()).then(firstVolume).catch(fail); };
+  SPOT.playContext = uri => { if (!tgt()) return askWhere({ context_uri: uri }); api("PUT", "/me/player/play", { context_uri: uri }, tgt()).then(firstVolume).catch(fail); };
   SPOT.like = (k, on) => { const m = SP[k]; if (!m) return; api(on ? "PUT" : "DELETE", "/me/library", null, { uris: m.uri }).catch(fail); };
   SPOT.transfer = j => {
     const d = SPOT.devs[j]; if (!d) return;
     SPOT.target = d.id;
-    api("PUT", "/me/player", { device_ids: [d.id], play: !!S.p }).then(() => { d.sleep = false; firstVolume(); status(statusTxt()); setTimeout(refreshDevices, 1500); }).catch(er => {
+    const job = SPOT.pending; SPOT.pending = null;
+    const go = job && (job.uris || job.context_uri)
+      ? api("PUT", "/me/player/play", job.uris ? { uris: job.uris } : { context_uri: job.context_uri }, { device_id: d.id })
+      : api("PUT", "/me/player", { device_ids: [d.id], play: !!(S.p || (job && job.resume)) });
+    go.then(() => { d.sleep = false; firstVolume(); status(statusTxt()); setTimeout(refreshDevices, 1500); }).catch(er => {
       if (er && er.status === 404) { const al = /echo|alexa|amazon/i.test(d.name + " " + d.type); say(d.name + " está dormindo para o Spotify." + (al ? " Diga perto dele: “Alexa, toque Spotify” e tente de novo." : " Abra o Spotify nele uma vez e tente de novo.")); SPOT.target = null; }
       else fail(er);
     });
@@ -429,7 +454,7 @@ html.light #cfgb{color:#0c2533}
   function loadSDK() {
     if (document.getElementById("spsdk")) return;
     window.onSpotifyWebPlaybackSDKReady = () => {
-      const p = new Spotify.Player({ name: "Paredão Player", getOAuthToken: cb => access().then(t => t && cb(t)), volume: .1 });
+      const p = new Spotify.Player({ name: "Paredão Player", getOAuthToken: cb => access().then(t => t && cb(t)), volume: (SPOT.volSaved && SPOT.volSaved()) ?? .1 });
       addEventListener("pagehide", () => { try { p.disconnect(); } catch (e) {} });
       p.addListener("ready", ({ device_id }) => { SPOT.dev = device_id; SPOT.sdkOk = true; refreshDevices(); status(statusTxt()); });
       p.addListener("not_ready", () => { SPOT.sdkOk = false; status(statusTxt()); });
@@ -475,7 +500,8 @@ html.light #cfgb{color:#0c2533}
       const lat = (Date.now() - t0) / 2000; // metade da ida e volta = atraso da resposta
       if (r && r.item) {
         const i = addItem(r.item);
-        if (r.device && r.device.id !== SPOT.target) SPOT.target = r.device.id;
+        // segue o aparelho só se ele está tocando de verdade (alguém mandou tocar lá); parado ou em espera não vira escolha sua
+        if (r.device && r.is_playing && r.device.id !== SPOT.target) SPOT.target = r.device.id;
         SPOT.curName = r.device ? (r.device.id === SPOT.dev ? "Este navegador" : r.device.name) : null;
         if (fresh && r.device && r.device.volume_percent != null && !S.m && r.device.supports_volume !== false) S.v = r.device.volume_percent / 100;
         setState(i, (r.progress_ms || 0) / 1000 + (r.is_playing ? lat : 0), (r.item.duration_ms || 0) / 1000, r.is_playing);
@@ -498,7 +524,8 @@ html.light #cfgb{color:#0c2533}
       } catch (e) {}
       if (!SPOT.devs.length || dm.classList.contains("on")) return;
       DV.splice(0, DV.length, ...SPOT.devs.map(d => d.id === SPOT.dev ? "Este navegador" : d.name + (d.sleep ? " · dormindo" : "")));
-      const a = SPOT.devs.findIndex(d => d.is_active); S.dev = a >= 0 ? a : Math.max(0, SPOT.devs.findIndex(d => d.id === SPOT.dev));
+      const selfI = SPOT.devs.findIndex(d => d.id === SPOT.dev);
+      const a = sdkActive() && S.p && selfI >= 0 ? selfI : SPOT.devs.findIndex(d => d.is_active); S.dev = a >= 0 ? a : Math.max(0, SPOT.devs.findIndex(d => d.id === SPOT.dev));
       if (window.R5dev) dm.innerHTML = R5dev(SPOT.devs.map((d, j) => ({ n: DV[j], id: d.id, t: d.type, self: d.id === SPOT.dev, v: d.volume_percent, ok: d.supports_volume !== false })), a >= 0 ? a : S.dev);
       ud(); dm.querySelectorAll(".dv").forEach((x, j) => x.classList.toggle("on", j === a));
     } catch (e) {}
@@ -511,6 +538,7 @@ html.light #cfgb{color:#0c2533}
     r.style.setProperty("--v", r.value + "%");
     clearTimeout(dvT); const id = r.dataset.dv, v = +r.value;
     dvT = setTimeout(() => {
+      volPut(id, v / 100);
       if (id === SPOT.dev && SPOT.player) SPOT.player.setVolume(v / 100).catch(() => {});
       else api("PUT", "/me/player/volume", null, { volume_percent: v, device_id: id }).catch(fail);
       if (id === (SPOT.target || SPOT.dev)) { S.v = v / 100; SPOT.vt = Date.now(); }

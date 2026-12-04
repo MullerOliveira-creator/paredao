@@ -379,7 +379,7 @@
     const a = list[active] || list[0];
     const cards = list.map((d, j) => {
       const [ic, sub] = dkind(d), on = j === active, v = d.v == null ? null : d.v, ok = d.ok !== false;
-      return `<div data-j="${j}" class="${on ? "on" : ""}" role="button" tabindex="0" aria-label="Tocar em ${esc(d.n)}"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DICO[ic]}</svg></span><span class="dp">${ok && v != null ? v + "%" : "—"}</span><b>${esc(d.n)}</b><small>${on ? '<span class="w"><i></i><i></i><i></i></span>' : ""}${esc(on ? (d.self ? "Tocando aqui" : "Tocando agora") : sub)}</small></div>`;
+      return `<div data-j="${j}" class="${on ? "on" : ""}" role="button" tabindex="0" aria-label="Tocar em ${esc(d.n)}"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DICO[ic]}</svg></span><span class="dp">${ok && v != null ? v + "%" : "—"}</span><b>${esc(d.n)}</b><small>${on && S.p ? '<span class="w"><i></i><i></i><i></i></span>' : ""}${esc(on ? (S.p ? (d.self ? "Tocando aqui" : "Tocando agora") : (d.self ? "Pausado aqui" : "Pausado")) : sub)}</small></div>`;
     }).join("");
     const v = a ? (a.v == null ? 10 : a.v) : 10, ok = a && a.ok !== false;
     return cards + `<p>Tocar em…</p>` +
