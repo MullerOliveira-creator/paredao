@@ -9,12 +9,12 @@
   const home = sf && { p: sf.parentNode, n: sf.nextSibling }, homeR = res && { p: res.parentNode, n: res.nextSibling };
   const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
   const LUPA = "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20", BUS = "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM15.5 8.5l-2 5-5 2 2-5z", VOLTA = "M15 6l-6 6 6 6";
+  const PH26 = "Hora do Show! O que vai tocar agora?"; // lido por leitores de tela; na caixa aparece em duas linhas (.ph26)
   const box = document.createElement("div"); box.id = "ds26";
   box.innerHTML = `<div class="dsc"><div class="glow"></div>` +
     `<div class="top"><button type="button" class="bk" data-ds="h" title="Voltar">${I(VOLTA)}</button><img class="lg" src="marca.webp" alt="Paredão"></div>` +
-    `<div class="hi"><b>Hora do Show!</b><small>O que vai tocar agora?</small></div>` +
-    `<div class="act"><button type="button" data-ds="s">${I(LUPA)}<span>Pesquisar</span></button><button type="button" data-ds="e">${I(BUS)}<span>Explorar</span></button></div>` +
-    `<div class="sx"><div class="sxh"></div><div class="ds26l"></div></div>` +
+    `<div class="act"><button type="button" data-ds="s" class="lupa26" aria-label="Pesquisar">${(document.querySelector("#sf .lens") || {}).innerHTML || I(LUPA)}</button><button type="button" data-ds="e" class="xp26">${(document.querySelector("#exp") || {}).innerHTML || I(BUS) + "<span>Explorar</span>"}</button></div>` +
+    `<div class="sx"><div class="sxh"><span class="ph26" aria-hidden="true">Hora do Show!<br>O que vai tocar agora?</span></div><div class="ds26l"></div></div>` +
     `<div class="pill">${I(LUPA)}<span>Pesquisar…</span></div><div class="lgin" hidden><span>Entre no Spotify para tocar qualquer música</span><button type="button" data-ds="cf">Entrar</button></div></div>`;
   stg.appendChild(box);
   const card = box.querySelector(".dsc"), sx = box.querySelector(".sx"), sxh = box.querySelector(".sxh"), list = box.querySelector(".ds26l");
@@ -27,7 +27,7 @@
   }
   function setMode(m) {
     mode = m; card.dataset.m = m;
-    if (m === "s") { putSearch(true); res.innerHTML = ""; if (sq) { sq.value = ""; sq.placeholder = "Busque sua música, artista..."; setTimeout(() => sq.focus(), 260); } }
+    if (m === "s") { putSearch(true); res.innerHTML = ""; if (sq) { sq.value = ""; sq.placeholder = PH26; setTimeout(() => sq.focus(), 260); } }
     else if (m === "e") { putSearch(true); explore(); }
     box.querySelector(".lgin").hidden = spOn() || m === "h";
   }
@@ -39,7 +39,7 @@
       if (window.PD_PEND) P.forEach(o => { const i = PD_PEND(o); if (i >= 0 && !ks.includes(i)) ks.push(i); }); } catch (e) {}
     if (!ks.length && typeof T !== "undefined") ks = T.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 8);
     ks = ks.sort(() => Math.random() - .5).slice(0, 10);
-    if (sq) { sq.value = ""; sq.placeholder = "Busque sua música, artista..."; }
+    if (sq) { sq.value = ""; sq.placeholder = PH26; }
     res.innerHTML = `<p class="lbl">Descobertas para você</p>` + ks.map(i => { let u = ""; try { u = art(i).u; } catch (e) {} const t = T[i] || ["", ""];
       return `<button type="button" data-k="${i}"><i style="background-image:url(${u})"></i><span><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span></button>`; }).join("");
   }

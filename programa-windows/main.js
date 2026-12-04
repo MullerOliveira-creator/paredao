@@ -3,15 +3,17 @@
 // janela sempre dentro da tela e tamanho mínimo (nada amontoado).
 // Versão 1.3: o próprio programa arrasta a janela (sem o encaixe automático do Windows, que jogava a janela para
 // o topo, para o meio ou para baixo da barra de tarefas); a janela fica sempre inteira na área útil; não maximiza.
+// Versão 1.4: a janela só aparece quando o mini player está pronto (nada de fundo nem tamanho errado ao abrir) e
+// volta exatamente onde você deixou (posição e tamanho). No centro só na primeira vez ou se aquela tela sumiu.
 const { app, BrowserWindow, ipcMain, shell, screen } = require("electron");
 const path = require("path"), fs = require("fs");
 const SITE = process.env.PAREDAO_URL || "https://horadoshow.com/paredao/";
 const ALLOW = ["horadoshow.com", "www.horadoshow.com", "mulleroliveira-creator.github.io", "accounts.spotify.com", "127.0.0.1", "localhost"];
 const ZMIN = .5, ZMAX = 2.5, MINW = 160, MINH = 140, KEEP = 48; // KEEP: quanto da janela precisa ficar à vista
-let win = null, z = 1, zShown = 1, full = false, fitWH = [380, 400], miniBounds = null, anim = null, drag = null;
+let win = null, z = 1, zShown = 1, full = false, fitWH = [380, 400], miniBounds = null, anim = null, drag = null, shown = false, saved = {};
 const stateFile = () => path.join(app.getPath("userData"), "janela.json");
 function load() { try { return JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch (e) { return {}; } }
-function save() { try { const b = miniBounds || (win && win.getBounds()); fs.writeFileSync(stateFile(), JSON.stringify({ x: b.x, y: b.y, z })); } catch (e) {} }
+function save() { try { const b = miniBounds || (win && win.getBounds()); fs.writeFileSync(stateFile(), JSON.stringify({ x: b.x, y: b.y, w: b.width, h: b.height, z })); } catch (e) {} }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => { if (win) { win.show(); win.focus(); } });
@@ -40,12 +42,28 @@ function animate(to, zTo, ms, done) {
   }, 16);
 }
 
+// onde a janela abre: onde você deixou (se aquela tela ainda existe) ou, na primeira vez, no centro
+function openRect(W, H) {
+  const st = saved, wa = screen.getPrimaryDisplay().workArea;
+  if (st.x != null && st.y != null) {
+    const cx = st.x + (st.w || W) / 2, cy = st.y + (st.h || H) / 2;
+    const onScreen = screen.getAllDisplays().some(d => { const a = d.workArea; return cx >= a.x && cx < a.x + a.width && cy >= a.y && cy < a.y + a.height; });
+    if (onScreen) {
+      // mesmo tamanho de antes: volta no mesmo lugar; tamanho mudou: mantém o mesmo centro
+      const x = st.w === W && st.h === H ? st.x : Math.round(cx - W / 2), y = st.w === W && st.h === H ? st.y : Math.round(cy - H / 2);
+      return inside({ x, y, width: W, height: H }, true);
+    }
+  }
+  return inside({ x: Math.round(wa.x + (wa.width - W) / 2), y: Math.round(wa.y + (wa.height - H) / 2), width: W, height: H }, true);
+}
+function reveal() { if (shown || !win || win.isDestroyed()) return; shown = true; win.showInactive(); win.focus(); }
+
 function create() {
-  const st = load(); z = zShown = Math.max(ZMIN, Math.min(ZMAX, st.z || 1));
+  const st = saved = load(); z = zShown = Math.max(ZMIN, Math.min(ZMAX, st.z || 1));
   const wa = screen.getPrimaryDisplay().workArea;
   const start = inside({ width: 420, height: 440, x: st.x != null ? st.x : wa.x + wa.width - 460, y: st.y != null ? st.y : wa.y + wa.height - 480 }, true);
   win = new BrowserWindow({
-    ...start,
+    ...start, show: false,
     transparent: true, frame: false, backgroundColor: "#00000000", hasShadow: false, resizable: false, alwaysOnTop: true,
     maximizable: false, fullscreenable: false,
     minWidth: MINW, minHeight: MINH,
@@ -53,12 +71,16 @@ function create() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, "floating");
-  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.3");
+  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.4");
   // links de fora (Genius, Last.fm, etc.) abrem no navegador; login do Spotify fica aqui dentro
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
   const guard = (e, url) => { try { const h = new URL(url).hostname; if (!ALLOW.includes(h)) { e.preventDefault(); shell.openExternal(url); } } catch (er) { e.preventDefault(); } };
   win.webContents.on("will-navigate", guard);
-  win.webContents.on("did-finish-load", () => { zShown = full ? 1 : z; win.webContents.setZoomFactor(zShown); });
+  win.webContents.on("did-finish-load", () => {
+    zShown = full ? 1 : z; win.webContents.setZoomFactor(zShown);
+    // se o site não mandar o tamanho do mini player em 3 s, mostra assim mesmo, no lugar certo
+    setTimeout(() => { if (!shown) { win.setBounds(openRect(start.width, start.height)); reveal(); } }, 3000);
+  });
   // soltou a janela fora da tela: ela volta para dentro, deslizando
   win.on("maximize", () => { if (!full) win.unmaximize(); });
   win.on("moved", () => {
@@ -87,6 +109,11 @@ ipcMain.on("pd", (e, cmd, v) => {
   else if (cmd === "fit") {
     if (full || !v) return;
     const w = Math.max(MINW, Math.min(1400, +v.w || 0)), h = Math.max(MINH, Math.min(1200, +v.h || 0));
+    if (!shown) {
+      // primeira medida do mini player: abre direto no tamanho e no lugar certos, sem animação
+      fitWH = [w, h]; const r = openRect(Math.max(MINW, Math.round(w * z)), Math.max(MINH, Math.round(h * z)));
+      win.setBounds(r); miniBounds = r; save(); setTimeout(reveal, 180); return; // dá tempo de a página se desenhar no tamanho novo
+    }
     if (w === fitWH[0] && h === fitWH[1]) return;
     fitWH = [w, h]; const r = miniRect(z); miniBounds = r; animate(r, null, 140);
   }

@@ -40,7 +40,7 @@
   try { fsAsked = sessionStorage.getItem("pd_fsno") === "1"; } catch (e) {}
   const goFS = () => { if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); };
   document.addEventListener("pointerdown", e => {
-    if (fsAsked || e.target.closest("#cfg,input")) return;
+    if (fsAsked || /ParedaoDesk\//.test(navigator.userAgent) || e.target.closest("#cfg,#cfgb,input")) return; // a engrenagem não dispara tela cheia; no programa do Windows quem cuida do tamanho é o programa
     fsAsked = true; goFS();
   }, { capture: true, once: false });
   document.addEventListener("click", e => {

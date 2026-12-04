@@ -1,7 +1,7 @@
 {
   "name": "paredao-desktop",
   "productName": "Paredão Player",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Mini player do Paredão solto na área de trabalho, sem fundo e sempre por cima.",
   "main": "main.js",
   "author": "Muller Oliveira",

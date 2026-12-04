@@ -1,5 +1,5 @@
 /* Paredão para Windows: só o mini player, sem fundo nenhum */
-html.desk,html.desk body{background:transparent!important;overflow:hidden!important}
+html.desk,html.desk body{background:transparent!important;overflow:hidden!important;transition:none!important}
 html.desk body:before,html.desk body:after{display:none!important}
 html.desk body *{visibility:hidden!important}
 html.desk #stg,html.desk #stg *,html.desk #dtb,html.desk #dtb *{visibility:visible!important}
