@@ -9,7 +9,7 @@
     del: k => { try { localStorage.removeItem(k); } catch (e) {} }
   };
   const REDIRECT = location.origin + location.pathname;
-  const SCOPES = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify user-top-read user-read-recently-played user-read-playback-position";
+  const SCOPES = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify user-top-read user-read-recently-played user-read-playback-position playlist-read-private playlist-read-collaborative";
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const SP = [];                       // metadados do Spotify por índice de T
   const SPOT = { on: false, sdkOk: false, dev: null, target: null, devs: [], player: null, lfm: LS.get("pd_lfm") || "" };
@@ -101,7 +101,7 @@ html.light #cfgb{color:#0c2533}
     const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error_description || j.error || "Falha no token"), { code: j.error || "", status: r.status });
-    tok = { a: j.access_token, r: j.refresh_token || tok.r, e: Date.now() + (j.expires_in - 60) * 1000 };
+    tok = { a: j.access_token, r: j.refresh_token || tok.r, e: Date.now() + (j.expires_in - 60) * 1000, s: j.scope || tok.s || "" };
     LS.set("pd_tok", JSON.stringify(tok));
     return tok;
   }
@@ -162,6 +162,9 @@ html.light #cfgb{color:#0c2533}
     return j;
   }
   SPOT.api = api; SPOT.pauseUntil = 0;
+  // permissões: o login antigo não tem a de playlists; quando faltar, o botão "Liberar" refaz o login uma vez
+  SPOT.login = login;
+  SPOT.falta = sc => { const g = (tok.s || "").split(" "); return !!tok.s && !g.includes(sc); };
   // contagem do dia (fica salva no aparelho, para o diagnóstico)
   SPOT.log = [];
   SPOT.day = rec => {

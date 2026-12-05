@@ -322,7 +322,14 @@
       if (!q) { const r = await SPOT.api("GET", "/me/playlists", null, { limit: 20 }); (r.items || []).filter(Boolean).forEach(p => out.push({ p, mine: true })); }
       else { const r = await SPOT.api("GET", "/search", null, { q, type: "playlist", limit: 10 }); ((r.playlists && r.playlists.items) || []).filter(Boolean).forEach(p => out.push({ p })); }
       ls.innerHTML = out.map(({ p, mine }) => { const img = (p.images && p.images[0] && p.images[0].url) || ""; return `<div class="ti" data-pu="${esc(p.uri)}" data-pn="${esc(p.name)}"><i class="c" style="background-image:url('${esc(img)}')"></i><div class="t"><b>${esc(p.name)}</b><span>${mine ? "sua playlist" : "de " + esc((p.owner && p.owner.display_name) || "Spotify")}</span></div></div>`; }).join("") || '<div class="em">' + (q ? "Nada encontrado." : "Você ainda não tem playlists. Busque acima.") + "</div>";
-    } catch (e) { ls.innerHTML = `<div class="em">Não deu para carregar agora (${esc(e.message || e)}).</div>`; }
+    } catch (e) {
+      if (e && (e.status === 403 || /scope/i.test(e.message || ""))) {
+        ls.innerHTML = '<div class="em">Para mostrar as suas playlists, o Spotify precisa de uma permissão a mais. É só entrar de novo, uma vez.<br><button type="button" id="plok" style="margin-top:10px">Liberar playlists</button></div>';
+        const b = $("#plok"); if (b) b.onclick = ev => { ev.stopPropagation(); SPOT.login && SPOT.login(); };
+        return;
+      }
+      ls.innerHTML = `<div class="em">Não deu para carregar agora (${esc(e.message || e)}).</div>`;
+    }
   }
   $("#pls").addEventListener("click", e => {
     const d = e.target.closest("[data-pu],[data-pd]"); if (!d) return;
