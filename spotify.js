@@ -151,7 +151,7 @@ html.light #cfgb{color:#0c2533}
       let quota = false; try { quota = /QUOTA/.test(await r.clone().text()); } catch (e) {}
       const w = +(r.headers.get("Retry-After") || 0);
       SPOT.pauseUntil = Date.now() + Math.max(w || 0, quota ? 120 : 8) * 1000;
-      if (quota) { try { const d = LS.get("pd_req") || {}; LS.set("pd_ceil", { d: d.d, n: d.n || 0, t: Date.now() }); } catch (e) {} }
+      if (quota) { try { const d = JSON.parse(LS.get("pd_req") || "null") || {}; LS.set("pd_ceil", JSON.stringify({ d: d.d, n: d.n || 0, t: Date.now() })); } catch (e) {} }
       if (quota && !SPOT.quotaSaid) { SPOT.quotaSaid = 1; say("O Spotify limitou o uso por enquanto. O Paredão vai esperar e tentar de novo sozinho."); }
       throw Object.assign(new Error("O Spotify pediu uma pausa"), { status: 429 });
     }
@@ -168,10 +168,11 @@ html.light #cfgb{color:#0c2533}
   // contagem do dia (fica salva no aparelho, para o diagnóstico)
   SPOT.log = [];
   SPOT.day = rec => {
-    const d = new Date().toISOString().slice(0, 10); let o = LS.get("pd_req") || {};
+    // o caderno do dia é guardado como texto (JSON); antes era gravado como "[object Object]" e o "hoje" ficava sempre em 0
+    const d = new Date().toISOString().slice(0, 10); let o = null; try { o = JSON.parse(LS.get("pd_req") || "null"); } catch (e) {} o = o || {};
     if (o.d !== d) o = { d, n: 0, e: 0, by: {} };
     o.n++; if (rec.s === 429) o.e++; const k = rec.m + " " + rec.p; o.by[k] = (o.by[k] || 0) + 1;
-    LS.set("pd_req", o);
+    LS.set("pd_req", JSON.stringify(o));
   };
   // qualquer comando da pessoa pede uma conferência rápida logo depois
   SPOT.kick = () => { SPOT.kickAt = Date.now() + 1200; };
@@ -491,7 +492,7 @@ html.light #cfgb{color:#0c2533}
       // aparelho remoto: o progresso anda sozinho na tela; o Spotify só é consultado
       // quando a música deve acabar, logo depois de um comando, ou de tempos em tempos
       const now = Date.now(), gap = now - lastApiPoll, left = (D - S.t) * 1000;
-      let every = (S.p ? (SPOT.idle() ? 60000 : 10000) : (SPOT.idle() ? 120000 : 30000)) * (SPOT.eco ? 2 : 1);
+      let every = (S.p ? (SPOT.idle() ? 60000 : 10000) : (SPOT.idle() ? 120000 : 60000)) * (SPOT.eco ? 2 : 1);
       // letra na tela: confere o tempo com o Spotify com mais frequência (fica no tempo certo)
       if (S.p && !SPOT.eco && window.PD_LYRICS_ON && PD_LYRICS_ON()) every = Math.min(every, 6000);
       const due = gap >= every || (SPOT.kickAt && now >= SPOT.kickAt) || (S.p && D > 0 && left < 400 && gap > 3000);

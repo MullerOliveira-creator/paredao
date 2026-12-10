@@ -13,18 +13,20 @@
     const n = ms => L.filter(r => now - r.t < ms).length;
     const day = LSg("pd_req", {}) || {}, by = Object.entries(day.by || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const t0 = L.length ? L[0].t : now, mins = Math.max(1, (now - t0) / 60000);
-    return { m1: n(60e3), m10: n(600e3), h: Math.round(n(3600e3) * 60 / Math.min(60, mins)), day: day.n || 0, e: day.e || 0, by, pause: window.SPOT && SPOT.pauseUntil > now ? Math.ceil((SPOT.pauseUntil - now) / 1000) : 0 };
+    // por hora sem adivinhar: aberto há menos de 10 min = "calculando"; até 1 h = últimos 10 min × 6 (sem o pico da abertura); depois, a última hora real
+    const h = mins < 10 ? null : mins < 60 ? n(600e3) * 6 : n(3600e3);
+    return { m1: n(60e3), m10: n(600e3), h, day: day.n || 0, e: day.e || 0, by, pause: window.SPOT && SPOT.pauseUntil > now ? Math.ceil((SPOT.pauseUntil - now) / 1000) : 0 };
   }
   let draw = function (box) {
     const r = report();
     box.innerHTML = `<div class="tlab">Diagnóstico do Spotify <small>(neste aparelho)</small></div>
-      <div class="dgn"><div><b>${r.m1}</b><span>no último minuto</span></div><div><b>${r.m10}</b><span>em 10 min</span></div><div><b>≈${r.h}</b><span>por hora, neste ritmo</span></div><div><b>${r.day}</b><span>hoje${r.e ? ` · <em>${r.e} recusadas</em>` : ""}</span></div></div>
+      <div class="dgn"><div><b>${r.m1}</b><span>no último minuto</span></div><div><b>${r.m10}</b><span>em 10 min</span></div><div><b>${r.h == null ? "…" : "≈" + r.h}</b><span>${r.h == null ? "por hora: calculando (abra há 10 min)" : "por hora, neste ritmo"}</span></div><div><b>${r.day}</b><span>hoje${r.e ? ` · <em>${r.e} recusadas</em>` : ""}</span></div></div>
       ${r.pause ? `<p class="dgw">O Spotify pediu pausa: volta em ${r.pause} s.</p>` : ""}
       ${r.by.length ? `<ul class="dgl">${r.by.map(([k, v]) => `<li><span>${esc(NOME[k] || k)}</span><b>${v}</b></li>`).join("")}</ul>` : '<p class="dgw">Nenhuma consulta ainda hoje.</p>'}
       <button type="button" id="dgcp">Copiar relatório</button>`;
     box.querySelector("#dgcp").onclick = e => {
       e.stopPropagation();
-      const txt = `Paredão · diagnóstico ${new Date().toLocaleString("pt-BR")}\naparelho: ${navigator.userAgent}\nmin: ${r.m1} · 10min: ${r.m10} · hora≈${r.h} · hoje: ${r.day} (recusadas ${r.e})\n` + r.by.map(([k, v]) => `${v}\t${k}`).join("\n");
+      const txt = `Paredão · diagnóstico ${new Date().toLocaleString("pt-BR")}\naparelho: ${navigator.userAgent}\nmin: ${r.m1} · 10min: ${r.m10} · hora≈${r.h == null ? "calculando" : r.h} · hoje: ${r.day} (recusadas ${r.e})\n` + r.by.map(([k, v]) => `${v}\t${k}`).join("\n");
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => say("Relatório copiado"), () => say("Não deu para copiar aqui"));
     };
   }
@@ -48,7 +50,7 @@
     const r = report(), lim = ceiling();
     if (r.pause) return { lv: 3, r, lim };
     const p = r.day / lim;
-    return { lv: p >= .9 || r.h > lim / 4 ? 2 : p >= .7 || r.h > lim / 8 ? 1 : 0, r, lim };
+    return { lv: p >= .9 || (r.h || 0) > lim / 4 ? 2 : p >= .7 || (r.h || 0) > lim / 8 ? 1 : 0, r, lim };
   }
   function bar() {
     let b = $("#usoal"); if (!b) { b = document.createElement("div"); b.id = "usoal"; b.innerHTML = '<span></span><button type="button" aria-label="Fechar aviso">×</button>'; document.body.appendChild(b); b.querySelector("button").onclick = () => b.classList.remove("on"); }
