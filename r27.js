@@ -33,7 +33,7 @@
 
   /* ---------- 2. tocando agora ---------- */
   const spOn = () => !!(window.SPOT && SPOT.on);
-  const cur = () => { try { if (typeof S === "undefined" || S.i == null || !T[S.i]) return null; if (!spOn() && !S.p) return null; return { k: S.i, t: T[S.i], p: !!S.p }; } catch (e) { return null; } };
+  const cur = () => { try { if (typeof S === "undefined" || S.i == null || !T[S.i]) return null; if (!spOn() && !S.p) return null; if (spOn() && !SPOT.real) return null; /* #53: conectado, só mostra o que o Spotify disse que está tocando */ return { k: S.i, t: T[S.i], p: !!S.p }; } catch (e) { return null; } };
   const chip = cls => { const b = document.createElement("button"); b.type = "button"; b.className = "np27 " + cls; b.hidden = true;
     b.innerHTML = `<i class="cv"></i><span class="tx"><small>Tocando agora</small><b></b></span><span class="go">Abrir player<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="eq"><i></i><i></i><i></i></span>`; return b; };
   const hc = chip("hm"); const exp = $("#exp"); if (exp) exp.parentNode.insertBefore(hc, exp.nextSibling);

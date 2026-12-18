@@ -234,14 +234,14 @@ html.light #cfgb{color:#0c2533}
     const em = document.getElementById("em"); if (em) em.textContent = "0";
   }
   async function loadCatalog() {
-    const keep = T.map((t, i) => i);
-    const demo = { T: T.slice(), TC: TC.slice(), GEN: GEN.slice() };
     resetCatalog();
     const rs = await Promise.allSettled([
       api("GET", "/me/top/tracks", null, { limit: 30, time_range: "short_term" }),
       api("GET", "/me/player/recently-played", null, { limit: 30 }),
       api("GET", "/me/tracks", null, { limit: 30 })
     ]);
+    // as três consultas falharam: é o Spotify que não respondeu (não a conta vazia)
+    if (rs.every(r => r.status === "rejected")) return "fail";
     if (rs[0].value) rs[0].value.items.forEach(t => addItem(t));
     if (rs[1].value) rs[1].value.items.forEach(x => addItem(x.track));
     if (rs[2].value) rs[2].value.items.forEach(x => addItem(x.track));
@@ -265,7 +265,8 @@ html.light #cfgb{color:#0c2533}
         }
       } catch (e) {}
     }
-    if (!T.length) { T.push(...demo.T); TC.push(...demo.TC); GEN.push(...demo.GEN); return false; }
+    // conectado nunca recebe música de exemplo (#05)
+    if (!T.length) return false;
     checkLikes(T.map((t, i) => i));
     return true;
   }
@@ -344,6 +345,7 @@ html.light #cfgb{color:#0c2533}
     try { refreshDevices(); setTimeout(() => dm.classList.add("on"), 400); } catch (e) {}
   }
   SPOT.play = (k, rest) => {
+    SPOT.real = 1;
     const uris = [k].concat(rest || []).map(i => SP[i] && SP[i].uri).filter(Boolean).slice(0, 50);
     if (!uris.length) return;
     if (!tgt()) return askWhere({ uris });
@@ -446,7 +448,7 @@ html.light #cfgb{color:#0c2533}
     if (flipping !== 1) S.t = Math.min(pos, dur || pos);
     if (dur) D = dur;
     S.p = playing ? 1 : 0;
-    started = 1;
+    started = 1; SPOT.real = 1;
     media(i, playing);
   }
   function applySDK(st) {
@@ -695,24 +697,55 @@ html.light #cfgb{color:#0c2533}
     if (SPOT.curName) return `Conectado como ${who} · ${S.p ? "tocando" : "pausado"} em: ${SPOT.curName}`;
     return `Conectado como ${who} · escolha onde tocar em Dispositivos, no player`;
   }
-  (async () => {
-    status("Modo demonstração · toque na engrenagem, no canto, para conectar o Spotify");
-    try { await handleRedirect(); } catch (e) { status("Falha no login: " + e.message); }
-    if (!tok.a) return;
+  // #05: três estados claros, que o selo da tela inicial (r31) mostra
+  //   demo = sem conta · wait = conectando · ok = só a sua música · fail = conectado, mas o Spotify não respondeu
+  const DEMO0 = { T: T.slice(), TC: TC.slice(), GEN: GEN.slice() };
+  let booted = false, retryT = 0;
+  function setSt(s, why) {
+    SPOT.st = s; SPOT.why = why || "";
+    try { dispatchEvent(new CustomEvent("pd:sp", { detail: s })); } catch (e) {}
+  }
+  function toDemo(msg) {
+    SPOT.on = false; $s("cfgb").classList.remove("ok");
+    if (!T.length) { T.push(...DEMO0.T); TC.push(...DEMO0.TC); GEN.push(...DEMO0.GEN); }
+    setSt("demo"); status(msg || "Modo demonstração · toque na engrenagem, no canto, para conectar o Spotify");
+  }
+  function toFail(e) {
+    if (!tok.a) { toDemo("Sessão expirada. Conecte de novo pela engrenagem."); return; }
+    // antes voltava o catálogo de exemplo; agora fica vazio e tenta de novo sozinho em 30 s
+    SPOT.on = false; $s("cfgb").classList.remove("ok");
+    resetCatalog(); SPOT.real = 0;
+    clearTimeout(retryT); SPOT.retryAt = Date.now() + 30000; retryT = setTimeout(connect, 30000);
+    setSt("fail", e && e.message); status("");
+  }
+  async function connect() {
+    clearTimeout(retryT); SPOT.retryAt = 0;
+    setSt("wait"); status("Conectando ao Spotify…");
     try {
       SPOT.me = await api("GET", "/me");
       SPOT.on = true;
       $s("cfgb").classList.add("ok");
       status("Carregando a sua música…");
       const ok = await loadCatalog();
-      if (!ok) say("Não encontrei músicas na sua conta; segue o catálogo de exemplo.");
+      if (ok === "fail") throw new Error("as suas músicas não carregaram");
+      setSt("ok");
+      if (!ok) say("Ainda não achei músicas na sua conta. Use a busca para tocar a primeira.");
       status(statusTxt());
-      loadSDK(); refreshDevices(); poll();
-      setInterval(poll, 1000); window.PD_POLL = poll;
-      setInterval(() => { if (!document.hidden && !SPOT.idle()) refreshDevices(); }, 300000);
+      if (!booted) {
+        booted = true;
+        loadSDK(); refreshDevices(); poll();
+        setInterval(poll, 1000); window.PD_POLL = poll;
+        setInterval(() => { if (!document.hidden && !SPOT.idle()) refreshDevices(); }, 300000);
+      } else { refreshDevices(); poll(); }
       if (document.body.dataset.s === "wait") openWait("");
-    } catch (e) {
-      status("Não consegui falar com o Spotify: " + e.message + ". Confira o Client ID e se a sua conta está em User Management.");
-    }
+    } catch (e) { toFail(e); }
+  }
+  SPOT.retry = () => { if (SPOT.st !== "wait") connect(); };
+  (async () => {
+    setSt(tok.a ? "wait" : "demo");
+    status(tok.a ? "Conectando ao Spotify…" : "Modo demonstração · toque na engrenagem, no canto, para conectar o Spotify");
+    try { await handleRedirect(); } catch (e) { status("Falha no login: " + e.message); }
+    if (!tok.a) { setSt("demo"); return; }
+    connect();
   })();
 })();
