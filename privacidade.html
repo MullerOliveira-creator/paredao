@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paredão · Privacidade</title>
+<link rel="icon" href="icone-192.png">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0,#0d3346,#05121b 70%);color:#e9f7fb;font:16px/1.6 system-ui,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:6px}.top img{width:56px;height:56px}
+h1{font:italic 800 28px/1.1 system-ui,sans-serif;margin:0;color:#9ff0ff}
+.up{opacity:.7;font-size:13px;margin:0 0 22px}
+h2{font:italic 800 19px system-ui,sans-serif;margin:30px 0 8px;color:#6fe6ff}
+p{margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid rgba(160,235,250,.18)}
+th{color:#9ff0ff;font-weight:700}
+.box{background:rgba(6,26,40,.75);box-shadow:inset 0 0 0 1px rgba(160,235,250,.35);border-radius:16px;padding:14px 18px;margin:14px 0}
+ol{padding-left:22px}li{margin:6px 0}
+a{color:#6fe6ff}
+code{background:rgba(2,14,22,.8);padding:1px 6px;border-radius:6px;color:#9ff0ff}
+.back{display:inline-block;margin-top:26px;padding:10px 18px;border-radius:99px;background:#1fd3f2;color:#001;font-weight:700;text-decoration:none}
+</style></head><body><main>
+<div class="top"><img src="icone-192.png" alt=""><h1>Privacidade do Paredão</h1></div>
+<p class="up">Atualizado em 26 de dezembro de 2026 · vale para horadoshow.com/paredao e para o programa do Paredão no Windows.</p>
+
+<div class="box"><b>Resumo:</b> o Paredão não tem servidor próprio e não junta os seus dados em lugar nenhum. O que ele guarda fica só no navegador do seu aparelho, e o botão <b>Desconectar e apagar meus dados</b> apaga na hora.</div>
+
+<h2>Quem usa</h2>
+<p>O Paredão é um player pessoal, de uso privado. O site fica fechado com login por e-mail (Cloudflare Access) e o app do Spotify só aceita as contas cadastradas pelo dono.</p>
+
+<h2>O que o Paredão guarda, onde e por quanto tempo</h2>
+<p>Tudo fica no armazenamento local do navegador (localStorage) deste aparelho. Nada vai para um servidor do Paredão.</p>
+<table>
+<tr><th>O quê</th><th>Para quê</th><th>Por quanto tempo</th></tr>
+<tr><td>Login do Spotify (chave de acesso)</td><td>Tocar e mostrar a sua música</td><td>Até você desconectar ou o Spotify encerrar a sessão</td></tr>
+<tr><td>Contagem de plays (nome da música e do artista, quantas vezes, horários)</td><td>A face “Sua história com esta música”</td><td>Até você desconectar</td></tr>
+<tr><td>Histórico importado do Spotify (só se você importar o arquivo)</td><td>Mostrar quantas vezes você ouviu cada música</td><td>Até você desconectar ou importar de novo</td></tr>
+<tr><td>Aparelhos e volumes do Spotify (nome e código do aparelho, último volume)</td><td>Lembrar onde tocar e o volume de cada aparelho</td><td>Aparelho some da lista em 30 dias sem aparecer; apagado ao desconectar</td></tr>
+<tr><td>Contagem de chamadas ao Spotify no dia (só números)</td><td>Diagnóstico de uso</td><td>Troca todo dia; apagada ao desconectar</td></tr>
+<tr><td>Sugestões “Músicas para você” (vindas do Deezer, a partir dos artistas que você ouve)</td><td>A tela de espera</td><td>12 horas; apagadas ao desconectar</td></tr>
+<tr><td>Cores, tema, fundo, mini player e chaves opcionais do Last.fm e do Genius</td><td>As suas preferências</td><td>Até você trocar ou limpar o navegador (não vêm do Spotify)</td></tr>
+</table>
+<p>Capas e músicas do Spotify não são copiadas: o navegador só as mostra enquanto toca, usando o cache normal dele.</p>
+
+<h2>O que é enviado para outros serviços</h2>
+<p>Para buscar letra e informações, o navegador manda <b>só o nome da música e do artista</b> para estes serviços: LRCLIB (letras), Last.fm (Rádio, se você colocar a chave), Genius (significado da letra, se você colocar a chave), Wikidata (sobre o artista), Deezer e iTunes (sugestões). Os comandos de tocar vão direto para o Spotify. O site é hospedado no GitHub Pages e passa pela Cloudflare, que registram o acesso como qualquer site (endereço IP e navegador).</p>
+<p>O Paredão não vende, não compartilha e não usa os seus dados para propaganda.</p>
+
+<h2>Como desconectar e apagar</h2>
+<ol>
+<li>No Paredão, toque na <b>engrenagem</b> (canto de cima, à direita) na tela inicial ou no player.</li>
+<li>Em <b>Spotify</b>, toque em <b>Desconectar e apagar meus dados</b> e depois em <b>Toque de novo para confirmar</b>.</li>
+<li>Pronto: o login e os dados da tabela acima que vieram da sua escuta são apagados deste aparelho na hora. Repita em cada aparelho onde você usa o Paredão.</li>
+<li>Para tirar o acesso também na sua conta do Spotify: abra <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener">spotify.com/account/apps</a>, ache o Paredão e toque em <b>Remover acesso</b>.</li>
+</ol>
+
+<h2>Contato</h2>
+<p>Dúvidas sobre esta página: fale com o dono do Paredão pelo mesmo canal em que recebeu o acesso.</p>
+
+<a class="back" href="./">Voltar ao Paredão</a>
+</main></body></html>

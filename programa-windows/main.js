@@ -8,6 +8,7 @@
 const { app, BrowserWindow, ipcMain, shell, screen } = require("electron");
 const path = require("path"), fs = require("fs");
 const SITE = process.env.PAREDAO_URL || "https://horadoshow.com/paredao/";
+// portaria do site (Cloudflare Access): a tela de login fica em <time>.cloudflareaccess.com e precisa abrir dentro do programa
 const ALLOW = ["horadoshow.com", "www.horadoshow.com", "mulleroliveira-creator.github.io", "accounts.spotify.com", "127.0.0.1", "localhost"];
 const ZMIN = .5, ZMAX = 2.5, MINW = 160, MINH = 140, KEEP = 48; // KEEP: quanto da janela precisa ficar à vista
 let win = null, z = 1, zShown = 1, full = false, fitWH = [380, 400], miniBounds = null, anim = null, drag = null, shown = false, saved = {};
@@ -71,10 +72,10 @@ function create() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, "floating");
-  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.4");
+  win.webContents.setUserAgent(win.webContents.getUserAgent() + " ParedaoDesk/1.5");
   // links de fora (Genius, Last.fm, etc.) abrem no navegador; login do Spotify fica aqui dentro
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
-  const guard = (e, url) => { try { const h = new URL(url).hostname; if (!ALLOW.includes(h)) { e.preventDefault(); shell.openExternal(url); } } catch (er) { e.preventDefault(); } };
+  const guard = (e, url) => { try { const h = new URL(url).hostname; if (!ALLOW.includes(h) && !/\.cloudflareaccess\.com$/.test(h)) { e.preventDefault(); shell.openExternal(url); } } catch (er) { e.preventDefault(); } };
   win.webContents.on("will-navigate", guard);
   win.webContents.on("did-finish-load", () => {
     zShown = full ? 1 : z; win.webContents.setZoomFactor(zShown);

@@ -1,0 +1,94 @@
+/* Paredão Player — rodada 32: logo do Spotify, Desconectar e letra mais leve */
+
+/* ---------- logo do Spotify: só com a conta conectada ---------- */
+.sp32,.sp32b,.sp32p,.sp32h{display:none}
+body.sp32on .sp32,body.sp32on .sp32b,body.sp32on .sp32p{display:inline-flex}
+.spi32{width:22px;height:22px;flex:none;display:block}           /* mínimo do Spotify: 21 px */
+a.sp32{color:#fff;text-decoration:none;align-items:center;-webkit-tap-highlight-color:transparent}
+html.light a.sp32,html.light .sp32p,html.light .sp32h{color:#000}
+a.sp32:hover{filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
+
+/* a) cabeçalho das faces do cubo: ícone à direita, com folga de meio ícone */
+#cu > .f > a.sp32i{position:absolute;top:1.25em;right:1.1em;z-index:2;padding:6px;pointer-events:auto;line-height:0}
+body.bigon #stage #cu > .f > a.sp32i{opacity:0}
+/* b) face da capa: ícone + texto debaixo do álbum */
+#cu > .f a.sp32f{gap:8px;margin-top:12px;padding:6px 12px;border-radius:99px;font:700 11px 'Exo 2',sans-serif;letter-spacing:.08em;
+ background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);pointer-events:auto}
+html.light #cu > .f a.sp32f{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+/* c) letra grande: selinho com capa, nome e logo no alto, à direita */
+#np32{position:fixed;z-index:60;top:14px;right:80px;max-width:min(340px,46vw);gap:10px;padding:6px 10px 6px 6px;border-radius:14px;
+ background:rgba(4,10,16,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.sp32on #np32{display:none}
+body.sp32on.bigon[data-s=pl] #np32{display:inline-flex}
+#np32 .cv32{width:36px;height:36px;flex:none;border-radius:4px;background:#0a2030 center/cover}  /* capa sem corte, sem efeito, canto de 4 px */
+#np32 .tx32{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#np32 .tx32 b{font:italic 800 13px Saira,'Exo 2',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+#np32 .tx32 small{font:400 11px 'Exo 2',sans-serif;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+#np32 .spi32{margin-left:2px}
+html.light #np32{background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+html.light #np32 .tx32 b,html.light #np32 .tx32 small{color:#0c2533}
+/* d) mini player do palco: ícone num círculo escuro, fora da capa */
+#stg{overflow:visible}
+#stg .sp32b{position:absolute;top:-11px;right:-11px;z-index:3;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;
+ background:rgba(4,10,16,.85);box-shadow:0 0 0 1px rgba(255,255,255,.18);color:#fff;pointer-events:none}
+/* mini players redondos: o ícone vai no anel, na diagonal entre os botões de cima e da direita */
+#stg[data-st=orbita] .sp32b{top:15%;right:15%}
+/* e) "Tocando agora" da tela inicial */
+.np27 .sp32p{align-items:center;margin:0 4px 0 2px;color:#fff}
+/* f) busca: cabeçalho dos resultados */
+body.sp32on #res .sp32h,#res .sp32h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px 0;
+ font:700 11px 'Exo 2',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.85;color:#fff}
+
+/* ---------- Configurações: Conta Spotify em chave (cápsula) no lugar de Salvar e Desconectar ---------- */
+html body #cfg #cfgok#cfgok#cfgok,html body #cfg #cfgout#cfgout#cfgout{display:none!important}
+.acc32[data-s] #acc32s{color:rgba(220,230,238,.72)}
+html.light .acc32[data-s] #acc32s{color:rgba(20,30,40,.65)}
+.acc32{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 4px;padding:12px 14px;border-radius:16px;
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
+.acc32t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.acc32t b{font-size:1rem}
+#acc32s{font-size:.82rem}
+html body .acc32[data-s=on] #acc32s{color:#5ee08e;opacity:1}
+html body .acc32[data-s=arm] #acc32s{color:#ffd84d;opacity:1}
+html body .acc32[data-s=bye] #acc32s{color:#ff6b7f;opacity:1}
+.tg32{--w:62px;--h:34px;--k:28px;position:relative;flex:none;width:var(--w)!important;height:var(--h)!important;min-width:0!important;padding:0!important;margin:0!important;
+ border-radius:999px!important;border:0!important;cursor:pointer;background:#5b6470!important;transition:background .28s,box-shadow .28s;
+ box-shadow:inset 0 2px 5px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.12),0 0 0 3px rgba(255,255,255,.06)!important}
+.tg32::before,.tg32::after{display:none!important}
+.tg32 .kn32{position:absolute;top:3px;left:3px;width:var(--k);height:var(--k);border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 35% 30%,#fff 0,#f2f4f6 45%,#cfd5da 100%);box-shadow:0 3px 6px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.08);
+ transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+.tg32[data-s=on],.tg32[data-s=go]{background:linear-gradient(180deg,#17b04f,#2fd36a)!important}
+.tg32[data-s=arm]{background:linear-gradient(180deg,#e0b000,#ffd43b)!important;animation:arm32 1s ease-in-out infinite}
+.tg32[data-s=bye]{background:linear-gradient(180deg,#d42a3f,#ff4d62)!important}
+.tg32[data-s=on] .kn32,.tg32[data-s=go] .kn32,.tg32[data-s=arm] .kn32{transform:translateX(calc(var(--w) - var(--k) - 6px))}
+.tg32[data-s=go] .kn32{animation:go32 .8s ease-in-out infinite alternate}
+.tg32:focus-visible{outline:2px solid var(--neon,var(--a))!important;outline-offset:3px}
+@keyframes arm32{50%{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 0 0 3px rgba(255,212,59,.35),0 0 16px rgba(255,212,59,.45)}}
+@keyframes go32{to{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.tg32,.tg32 .kn32{animation:none!important;transition:none}}
+html.light .acc32{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.1)}
+html.light .tg32{background:#c9ced4!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.2),0 0 0 3px rgba(0,0,0,.04)!important}
+.sp32x.arm32 b{color:#ffd84d}
+.sp32x .o32{display:none}
+.sp32x.off .o32{display:inline}
+.sp32x a{color:#9ff0ff}
+html.light .sp32x a{color:#0a6f86}
+.sp32x.off .w32{display:none}
+
+/* ---------- 4. letra em tela cheia mais leve (#64) ----------
+   O fundo "Capa embaçada" e "O cubo do player" são opacos, mas herdavam do Holograma um desfoque do que está ATRÁS
+   (backdrop-filter). Como nada atrás aparece, o navegador refazia esse desfoque da tela inteira a cada quadro à toa.
+   Tirar não muda nada na imagem; só alivia. A capa embaçada continua igual. */
+body.holo:not([data-hl=holo]):not([data-hl=cubo-tr]) #holo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* a capa desfocada vira uma camada parada (desenhada uma vez) */
+html body.holo[data-hl=capa] #holo::before{will-change:transform;transform:translateZ(0)}
+
+/* ---------- engrenagem nova: só o traço, sem a esfera de vidro, na cor do menu ---------- */
+html body #cfgb#cfgb.g32b{background:none!important;border:0!important;box-shadow:none!important;outline:0}
+html body #cfgb#cfgb.g32b::before,html body #cfgb#cfgb.g32b::after{display:none!important}
+html body #cfgb#cfgb.g32b svg.g32{width:88%;height:88%;filter:drop-shadow(0 0 1.5px color-mix(in srgb,var(--neon,var(--a)) 80%,transparent)) drop-shadow(0 0 6px color-mix(in srgb,var(--neon,var(--a)) 28%,transparent))!important;transition:transform .5s,opacity .3s}
+/* no modo calmo os botões ficam a 50%; a engrenagem fina some demais nisso, então fica a 85% */
+html body.calm2 #cfgb#cfgb.g32b svg.g32{opacity:.85!important}
+html body #cfgb#cfgb.g32b:hover svg.g32{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){html body #cfgb#cfgb.g32b:hover svg.g32{transform:none}}

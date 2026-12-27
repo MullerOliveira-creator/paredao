@@ -64,6 +64,13 @@ Sem a chave, a Rádio usa o mesmo artista e o mesmo período de lançamento.
 | Cor do anel | Calculada a partir da capa |
 | Teclas de mídia e tela de bloqueio | Media Session do navegador |
 
+## Regras do Spotify (valem desde 07/01/2027)
+
+- **Logo do Spotify:** aparece junto da capa e do nome da música (cubo, letra grande, busca, "Tocando agora" e mini player), com link para a música no Spotify. Só com a conta conectada.
+- **Desconectar:** engrenagem › Spotify › **Desconectar e apagar meus dados** (dois toques). Apaga deste aparelho o login, a contagem de plays, o histórico importado, os aparelhos e os volumes. Cores e preferências ficam.
+- **Privacidade:** a página `privacidade.html` diz o que o Paredão guarda, onde e por quanto tempo.
+- **Site fechado:** o endereço do Paredão fica atrás do Cloudflare Access (login por e-mail). O programa do Windows a partir da 1.5 abre essa tela de login dentro dele.
+
 ## Limites conhecidos
 
 - **Sem recomendações oficiais:** o Spotify cortou recomendações, artistas relacionados e características de áudio. O Explorar e a Rádio são montados com as alternativas da tabela acima.
