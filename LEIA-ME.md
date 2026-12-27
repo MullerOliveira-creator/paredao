@@ -25,7 +25,7 @@ Depois:
 
 1. Clique na engrenagem (Configurações) no canto superior direito da tela inicial. Ali também ficam as cores e fundos.
 2. Cole o Client ID. A chave do Last.fm é opcional e explicada abaixo.
-3. Clique em **Salvar e conectar** e autorize no site do Spotify.
+3. Ligue a chave **Conta Spotify** (ela fica verde) e autorize no site do Spotify. O Client ID e as chaves se salvam sozinhos ao sair do campo.
 
 ## 3. Publicar online (para TV e celular)
 
@@ -67,7 +67,7 @@ Sem a chave, a Rádio usa o mesmo artista e o mesmo período de lançamento.
 ## Regras do Spotify (valem desde 07/01/2027)
 
 - **Logo do Spotify:** aparece junto da capa e do nome da música (cubo, letra grande, busca, "Tocando agora" e mini player), com link para a música no Spotify. Só com a conta conectada.
-- **Desconectar:** engrenagem › Spotify › **Desconectar e apagar meus dados** (dois toques). Apaga deste aparelho o login, a contagem de plays, o histórico importado, os aparelhos e os volumes. Cores e preferências ficam.
+- **Desconectar:** engrenagem › Spotify › chave **Conta Spotify**, dois toques (1º amarela, 2º vermelha). Apaga deste aparelho o login, a contagem de plays, o histórico importado, os aparelhos e os volumes. Cores e preferências ficam.
 - **Privacidade:** a página `privacidade.html` diz o que o Paredão guarda, onde e por quanto tempo.
 - **Site fechado:** o endereço do Paredão fica atrás do Cloudflare Access (login por e-mail). O programa do Windows a partir da 1.5 abre essa tela de login dentro dele.
 
