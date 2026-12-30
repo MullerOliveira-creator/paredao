@@ -82,7 +82,9 @@
       const box = [...f.children].filter(c => !c.matches(".tg,a,i,svg,h4") && c.offsetWidth && c.offsetHeight).sort((p, q) => q.offsetWidth * q.offsetHeight - p.offsetWidth * p.offsetHeight)[0];
       const t = rel(tc, f), b = box && rel(box, f); if (!t || !b) return;
       const cy = t.y + tc.offsetHeight / 2, cx = b.x + box.offsetWidth;
-      const L = Math.round(cx - a.offsetWidth / 2) + "px", T = Math.round(cy - a.offsetHeight / 2) + "px";
+      // 29/12: o logo nunca encosta na aresta da face (a aresta agora é a luz do tempo): fica pelo menos 12 px para dentro
+      const G = 12, maxL = f.clientWidth - a.offsetWidth - G, maxT = f.clientHeight - a.offsetHeight - G;
+      const L = Math.round(Math.max(G, Math.min(maxL, cx - a.offsetWidth / 2))) + "px", T = Math.round(Math.max(G, Math.min(maxT, cy - a.offsetHeight / 2))) + "px";
       if (a.style.left !== L || a.style.top !== T) { a.style.left = L; a.style.top = T; a.style.right = "auto"; }
     });
   }

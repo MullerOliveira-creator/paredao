@@ -17,7 +17,8 @@
     const tr = document.querySelector("#stage .tr"); if (!tr) return;
     const on = holo() && innerHeight > innerWidth;
     if (!on) { if (tr._dy) { tr.style.translate = ""; tr._dy = 0; } return; }
-    const r = tr.getBoundingClientRect(), curY = parseFloat(String(tr.style.translate || "0 0").split(" ")[1] || 0) || 0, base = r.top - curY;
+    // 29/12: mede pelo lugar em que a linha está AGORA (no meio da animação), senão a conta erra, a linha pula e chega a sair da tela
+    const r = tr.getBoundingClientRect(), curY = parseFloat(String(getComputedStyle(tr).translate || "0 0").split(" ")[1] || 0) || 0, base = r.top - curY;
     let lim = innerHeight - 150;
     document.querySelectorAll("#stage button").forEach(b => { if (tr.contains(b)) return; const q = b.getBoundingClientRect(); if (q.height && q.top > innerHeight * .85) lim = Math.min(lim, q.top - r.height - 22); });
     const dy = Math.max(0, lim - base);

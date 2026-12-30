@@ -251,6 +251,13 @@
       const r = S.ql.map(k => card(k)).join("");
       return `<div class="em" style="padding:8px 6px 4px">Fila do Spotify · a mesma do celular</div>` + (r || '<div class="em">A fila do Spotify está vazia.</div>');
     }
+    // conectado ao Spotify, mas a fila de verdade ainda não chegou: nunca mostra música de exemplo
+    if (sp()) {
+      const isSp = k => !!(SPOT.SP && SPOT.SP[k] && SPOT.SP[k].uri);
+      const q2 = S.ql.filter(isSp).map((k, j) => card(k, { q: j })).join("");
+      if (SPOT.fetchQueue && !upNextHTML._t) { upNextHTML._t = 1; SPOT.fetchQueue(0); setTimeout(() => { upNextHTML._t = 0; }, 15000); }
+      return q2 || '<div class="em">Buscando a fila do Spotify… Ela aparece aqui quando a música estiver tocando.</div>';
+    }
     const q = S.ql.map((k, j) => card(k, { q: j })).join("");
     const a = autoList(10).map(k => card(k)).join("");
     return (q ? q : "") + (a ? `<div class="em" style="padding:8px 6px 4px">${q ? "Depois, no automático" : "Fila vazia · tocando no automático"}</div>` + a : "");
@@ -263,7 +270,7 @@
     $$("#cu .tg .sub").forEach(e => { if (e._h !== sub) { e._h = sub; e.innerHTML = sub; } });
     $$("#cu .al").forEach(e => { const t = noYear(e.textContent); if (t !== e.textContent) e.textContent = t; });
     // Próximas
-    const ql = $("#ql"), h = "q" + S.i + "|" + S.ql.join(",") + "|" + HIST.length;
+    const ql = $("#ql"), h = "q" + S.i + "|" + S.ql.join(",") + "|" + HIST.length + "|" + (sp() ? 1 : 0) + (window.SPOT && SPOT.realQ ? 1 : 0);
     if (ql && (ql._h2 !== h || !ql.querySelector(".ti,.em"))) { ql._h2 = h; ql.innerHTML = upNextHTML(); ql._h = ql._h; }
     window.R6faces && R6faces();
   }

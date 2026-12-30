@@ -519,6 +519,8 @@ html.light #cfgb{color:#0c2533}
   async function refreshDevices() {
     try {
       const r = await api("GET", "/me/player/devices");
+      // 29/12: se a conta foi desconectada enquanto a resposta vinha, não grava mais nada (a chave apaga tudo e nada volta)
+      if (!LS.get("pd_tok")) return;
       // esconde sessões antigas do próprio Paredão (abas recarregadas)
       SPOT.devs = ((r && r.devices) || []).filter(d => d.id === SPOT.dev || d.is_active || d.name !== "Paredão Player");
       // aparelhos que já apareceram antes e agora sumiram (o Echo some quando "dorme"): ficam na lista como dormindo
@@ -528,15 +530,19 @@ html.light #cfgb{color:#0c2533}
         Object.values(K).forEach(k => { if (now - k.t > 30 * 864e5) delete K[k.id]; else if (!SPOT.devs.some(d => d.id === k.id || d.name === k.name)) SPOT.devs.push({ id: k.id, name: k.name, type: k.type, is_active: false, sleep: true, supports_volume: true }); });
         LS.set("pd_devs", JSON.stringify(K));
       } catch (e) {}
-      if (!SPOT.devs.length || dm.classList.contains("on")) return;
+      // 28/12: atualiza também com o painel aberto (antes ele ficava com a lista da última vez); só espera se você estiver mexendo no volume
+      if (!SPOT.devs.length || (dm.classList.contains("on") && document.activeElement && dm.contains(document.activeElement) && document.activeElement.matches("input"))) return;
       DV.splice(0, DV.length, ...SPOT.devs.map(d => d.id === SPOT.dev ? "Este navegador" : d.name + (d.sleep ? " · dormindo" : "")));
       const selfI = SPOT.devs.findIndex(d => d.id === SPOT.dev);
-      const a = sdkActive() && S.p && selfI >= 0 ? selfI : SPOT.devs.findIndex(d => d.is_active); S.dev = a >= 0 ? a : Math.max(0, SPOT.devs.findIndex(d => d.id === SPOT.dev));
-      if (window.R5dev) dm.innerHTML = R5dev(SPOT.devs.map((d, j) => ({ n: DV[j], id: d.id, t: d.type, self: d.id === SPOT.dev, v: d.volume_percent, ok: d.supports_volume !== false })), a >= 0 ? a : S.dev);
+      // 28/12: vale o que o Spotify diz que está tocando (ex.: o app do iPhone); "este navegador" só quando ninguém está ativo e ele toca aqui
+      const apiA = SPOT.devs.findIndex(d => d.is_active);
+      const a = apiA >= 0 ? apiA : (sdkActive() && S.p && selfI >= 0 ? selfI : -1); S.dev = a >= 0 ? a : Math.max(0, selfI);
+      if (window.R5dev) dm.innerHTML = R5dev(SPOT.devs.map((d, j) => ({ n: DV[j], id: d.id, t: d.type, self: d.id === SPOT.dev, v: d.volume_percent, ok: d.supports_volume !== false })), a);
       ud(); dm.querySelectorAll(".dv").forEach((x, j) => x.classList.toggle("on", j === a));
     } catch (e) {}
   }
   document.addEventListener("pointerdown", e => { if (SPOT.on && e.target.closest("[data-a=d]") && !dm.classList.contains("on")) refreshDevices(); });
+  setInterval(() => { if (SPOT.on && dm.classList.contains("on") && !document.hidden) refreshDevices(); }, 5000);
   dm.addEventListener("click", e => { if (e.target.matches("input[data-dv]")) e.stopPropagation(); });
   let dvT = 0;
   dm.addEventListener("input", e => {

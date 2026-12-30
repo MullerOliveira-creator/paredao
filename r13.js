@@ -91,10 +91,17 @@
     ly.style.display = lyOn && !full ? "" : "none";
     if (!lyOn || full) return;
     const src = document.querySelector("#bigly h2"), nx = document.querySelector("#bigly p:last-child");
+    // 28/12: entre um verso e outro a letra fica vazia por um instante; a barra segura o último verso por até 4 s
+    // em vez de sumir e voltar (era a barra "entrando e saindo")
+    const empty = !src || !src.textContent.trim();
+    if (empty && !force && ly._t && performance.now() - (ly._at || 0) < 4000) return;
+    if (!empty) ly._at = performance.now();
     const h = (src ? src.innerHTML : "") + "|" + (nx ? nx.textContent : "");
     if (!force && h === lyH) return; lyH = h;
     const changed = !src || ly._t !== (src && src.textContent);
-    ly.innerHTML = src && src.textContent.trim() ? `<div class="l1${changed ? " in" : ""}">${src.innerHTML}</div>` : "";
+    const cur = ly.querySelector(".l1");
+    if (!changed && cur && src) cur.innerHTML = src.innerHTML;
+    else ly.innerHTML = src && src.textContent.trim() ? `<div class="l1${changed ? " in" : ""}">${src.innerHTML}</div>` : "";
     if (src) ly._t = src.textContent;
   }
   setInterval(lyUpd, 120);

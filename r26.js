@@ -43,7 +43,12 @@
     res.innerHTML = `<p class="lbl">Descobertas para você</p>` + ks.map(i => { let u = ""; try { u = art(i).u; } catch (e) {} const t = T[i] || ["", ""];
       return `<button type="button" data-k="${i}"><i style="background-image:url(${u})"></i><span><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span></button>`; }).join("");
   }
+  // 28/12: "Início" apertado com música tocando voltava sozinho para o mini player em menos de 1 s (o vigia abaixo via a música e saía).
+  // Agora o vigia só sai do início quando uma música COMEÇA (troca de faixa ou dá play) depois que você entrou nele.
+  let auto = true, key0 = "";
+  const nowKey = () => { try { return (typeof S !== "undefined" ? S.i + ":" + (S.p ? 1 : 0) : ""); } catch (e) { return ""; } };
   function enter(first) {
+    auto = !!first; key0 = nowKey();
     on = true; de.classList.add("dstart"); setMode("h");
     card.classList.remove("born"); void card.offsetWidth; card.classList.add("born");
     try { window.PD_FIT && PD_FIT(); } catch (e) {}
@@ -68,7 +73,7 @@
   setInterval(() => {
     if (!on) return;
     const playing = !!(typeof S !== "undefined" && S.p) && spOn();
-    if (playing && mode === "h") leave();
+    if (playing && mode === "h" && (auto || nowKey() !== key0)) leave();
   }, 700);
   // deixar o player completo devolve a busca para o lugar dela
   new MutationObserver(() => { if (de.classList.contains("deskfull")) putSearch(false); else if (on && mode !== "h") putSearch(true); }).observe(de, { attributes: true, attributeFilter: ["class"] });

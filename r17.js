@@ -70,12 +70,12 @@
     if (t.quad) {
       const q = t.quad, nk = q.map(p => Math.round(p[0]) + "," + Math.round(p[1])).join(";");
       box = { left: Math.min(...q.map(p => p[0])), right: Math.max(...q.map(p => p[0])), top: Math.min(...q.map(p => p[1])), bottom: Math.max(...q.map(p => p[1])) };
-      if (nk !== key) { key = nk; RP = ptsQ(q, Math.min(22, (box.right - box.left) / 7), 7); }
+      if (nk !== key) { key = nk; RP = ptsQ(q, Math.min(22, (box.right - box.left) / 7), 0); } // 29/12: girando, a luz também fica em cima da aresta (antes 7 px para fora)
     } else {
       if (!box || box.quad === undefined && false) box = Object.assign({}, t);
       for (const k of ["left", "top", "right", "bottom"]) box[k] += (t[k] - box[k]) * Math.min(1, dt * 9);
       const nk = [box.left, box.top, box.right, box.bottom].map(v => Math.round(v * 2)).join(",");
-      if (nk !== key) { key = nk; const rad = Math.min(26, (box.right - box.left) / 6); RP = pts(box.left, box.top, box.right, box.bottom, rad); }
+      if (nk !== key) { key = nk; const rad = t.r != null ? Math.min(t.r, (box.right - box.left) / 2 - 1, (box.bottom - box.top) / 2 - 1) : Math.min(26, (box.right - box.left) / 6); RP = pts(box.left, box.top, box.right, box.bottom, rad); } // 29/12: o raio vem de quem manda o contorno (canto da tela ou da face)
     }
     const d = (typeof D !== "undefined" && D) || 1, M = RP.length, n = Math.max(0, Math.min(M - 1, Math.floor(S.t / d * M))), A = col();
     x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, W, H); x.lineCap = x.lineJoin = "round";

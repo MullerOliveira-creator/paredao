@@ -1,0 +1,151 @@
+/* Paredão Player — rodada 33 (28/12): devolutivas do teste dos ajustes do Spotify */
+
+/* ---------- 1. ícones: traço fino, mesmo tamanho, sem círculo em volta (só o play mantém o anel da barra do tempo) ---------- */
+html body :is(#stage .ctl button:not(.big),#homeb,#waitb,#cfgb,#shuf,#stgb,.ctl .cbl button,.ctl .cbr button){
+  background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body :is(#stage .ctl button:not(.big),#homeb,#waitb,#cfgb,#shuf,#stgb)::before,
+html body :is(#stage .ctl button:not(.big),#homeb,#waitb,#cfgb,#shuf,#stgb)::after{display:none!important}
+html body :is(#stage .ctl button,#homeb,#waitb,#cfgb,#shuf,#stgb,.b33,#rpod) :is(svg.i33,svg.i33s,svg.g32){
+  color:var(--neon,var(--a))!important;
+  filter:drop-shadow(0 0 1.5px color-mix(in srgb,var(--neon,var(--a)) 80%,transparent)) drop-shadow(0 0 6px color-mix(in srgb,var(--neon,var(--a)) 28%,transparent))!important}
+html.light body :is(#stage .ctl button,#homeb,#waitb,#cfgb,#shuf,#stgb,.b33,#rpod) :is(svg.i33,svg.i33s,svg.g32){color:var(--a)!important;filter:none!important}
+/* tamanho único: 26 px nos botões; o play, que é a barra do tempo, 30 px */
+html body :is(#stage .ctl button:not(.big),#homeb,#waitb,#shuf,#stgb) :is(svg.i33,svg.i33s){width:26px!important;height:26px!important}
+html body #cfgb#cfgb.g32b svg.g32{width:26px!important;height:26px!important}
+html body #stage .ctl button.big :is(svg.i33s,svg){width:30px!important;height:30px!important}
+/* botões do Explorar (Playlists, Fila, Podcasts) e da tela inicial: ícones na mesma cor */
+html body :is(.xp,#rpod,.lp>h5) :is(svg.i33,svg.i33s){width:24px!important;height:24px!important;color:var(--neon,var(--a))!important;fill:none!important}
+html body .lens svg.i33{width:40px!important;height:40px!important;color:var(--neon,var(--a))!important}
+/* estrelinhas que piscam, iguais às da tela inicial */
+.spk33 path{transform-box:fill-box;transform-origin:center;animation:tw33 2.4s ease-in-out infinite}
+.spk33 .s2{animation-delay:1.2s}
+@keyframes tw33{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.spk33 path{animation:none}}
+
+/* ---------- 2. barras de rolagem: no lugar da barra branca com setinhas, só uma barrinha clara e fina ---------- */
+*{scrollbar-width:auto!important;scrollbar-color:auto!important}
+::-webkit-scrollbar{width:5px;height:5px;background:transparent}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.45)}
+::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none;width:0;height:0;background:transparent}
+html.light ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.25)}
+@supports (-moz-appearance:none){*{scrollbar-width:thin!important;scrollbar-color:rgba(255,255,255,.28) transparent!important}}
+/* a página inteira não mostra barra (era ela que aparecia e sumia na direita do Explorar) */
+html{scrollbar-width:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+body{overflow-x:hidden}
+
+/* ---------- 3. tela inicial: todas as caixas com o mesmo fundo, na cor escolhida ---------- */
+html body :is(#sp31,.np27.hm,#sf .lens,#exp){
+  /* 29/12: o vidro ganhou uma base própria (a mesma cor de fundo da bola da lupa). Antes ele era transparente e ficava
+     de uma cor diferente em cada caixa, conforme o que estava atrás: a lupa fica em cima da bola roxa da busca e o Explorar em cima do fundo da tela */
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,color-mix(in srgb,var(--neon,var(--a)) 10%,transparent)),linear-gradient(180deg,var(--g1,#10364a),var(--g2,#061a28) 62%,var(--g3,#082030))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 0 1.5px color-mix(in srgb,var(--neon,var(--a)) 55%,transparent),0 6px 14px rgba(0,0,0,.25)!important}
+html body #sf .lens::before,html body #sf .lens::after{display:none!important}
+html.light body :is(#sp31,.np27.hm,#sf .lens,#exp){background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55) 55%,color-mix(in srgb,var(--a) 12%,transparent))!important}
+
+/* ---------- 4. logo do Spotify nos painéis do Explorar ---------- */
+.lp>h5 .sp33{margin-left:auto;display:inline-grid;place-items:center;color:#fff;line-height:0}
+.lp>h5 .sp33 svg{width:22px;height:22px}
+html.light .lp>h5 .sp33{color:#000}
+
+/* ---------- 5. "Hora do Show!" com a letra do logo PAREDÃO ----------
+   O logo é desenho (não tem fonte). A fonte livre mais parecida é a Saira Semi Condensed Black (licença OFL),
+   inclinada como o logo. Nome próprio para não confundir com a "Saira" que o r5.css troca pela Chakra Petch. */
+.hs .hs33off{display:none}
+.hs .hs33g{transform:skewX(-12deg);transform-box:fill-box;transform-origin:center}
+.hs .hs33g text.hs33a{fill:none}
+.hs .hs33g text.hs33b{fill:none;stroke:color-mix(in srgb,var(--neon,var(--a)) 16%,#03060d)}
+.hs .hs33g text.hs33{stroke:color-mix(in srgb,var(--neon,var(--a)) 30%,#fff);stroke-opacity:.7}
+html body.calm2 svg.hs,html body.calm2 .hsw{opacity:1!important}
+html.light .hs .hs33g text.hs33b{stroke:color-mix(in srgb,var(--a) 30%,#0b1220)}
+/* botões do topo (início, espera, engrenagem) ficam um pouco menores por causa da escala deles: compensa para dar os mesmos 26 px */
+html body :is(#homeb#homeb,#waitb#waitb) svg.i33{width:32px!important;height:32px!important}
+html body #cfgb#cfgb.g32b svg.g32{width:32px!important;height:32px!important}
+
+/* ---------- 28/12 (comentários na tela 3) ---------- */
+/* play: só o anel do tempo da música (o círculo antigo do botão sai, também no modo calmo) */
+html body #stage .tr button.big[data-a=pp],html body.calm2 #stage .tr [data-a=pp]:not(:hover):not(.lit){box-shadow:none!important;background:none!important;border:0!important}
+html body #stage .tr button.big[data-a=pp]::before,html body #stage .tr button.big[data-a=pp]::after{display:none!important}
+/* todos os ícones com o mesmo brilho da engrenagem, também no modo calmo (antes ficavam a 50% e sem brilho) */
+html body.calm2 :is(#stage .ctl button,#stage .cb button,#homeb,#waitb,#shuf,#stgb,.b33,#rpod) :is(svg.i33,svg.i33s){
+  opacity:.85!important;
+  filter:drop-shadow(0 0 1.5px color-mix(in srgb,var(--neon,var(--a)) 80%,transparent)) drop-shadow(0 0 6px color-mix(in srgb,var(--neon,var(--a)) 28%,transparent))!important}
+html.light body.calm2 :is(#stage .ctl button,#stage .cb button,#homeb,#waitb,#shuf,#stgb,.b33,#rpod) :is(svg.i33,svg.i33s){filter:none!important}
+/* distância entre os ícones: sem os círculos, os botões ficam mais juntos e com o mesmo espaço entre eles */
+html body #stage .cb>.cbl,html body #stage .cb>.cbr{gap:6px!important}
+html body #stage .tr{gap:14px!important}
+
+/* 28/12 tarde: mesmo peso de traço da engrenagem. Ela tem 32 px com traço 4.6; nos ícones de 26 px o traço sobe para 5.6, e todos ficam com cerca de 1,5 px na tela */
+html body :is(#stage .ctl button:not(.big),#homeb,#waitb,#shuf,#stgb,.xp,#rpod,.lp>h5) :is(svg.i33,svg.i33s) g.t33{stroke-width:5.6}
+html body #stage .ctl button.big :is(svg.i33,svg.i33s) g.t33{stroke-width:5.6}
+html body:not(.calm2) :is(#stage .ctl button,#stage .cb button,#homeb,#waitb,#shuf,#stgb,.b33,#rpod) :is(svg.i33,svg.i33s){opacity:1!important}
+
+/* 28/12: "Tocar em..." no celular. A barra de baixo fica acima dos botões do player (antes os botões eram desenhados por cima dos aparelhos),
+   e o painel fica preso dentro da tela, em 2 colunas, com rolagem se tiver muito aparelho */
+html body #stage .cb{z-index:6}
+html.dev-phone body #stage #dm#dm,html.lowh body #stage #dm#dm{position:fixed!important;left:calc(10px/var(--k,1))!important;right:calc(10px/var(--k,1))!important;width:auto!important;max-width:none!important;
+  bottom:calc(96px/var(--k,1))!important;top:auto!important;max-height:calc((100vh - 150px)/var(--k,1))!important;overflow-y:auto!important;overflow-x:hidden!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;z-index:400!important;box-sizing:border-box}
+html.lowh body #stage #dm#dm{grid-template-columns:repeat(3,minmax(0,1fr))!important;left:calc(38vw/var(--k,1))!important;bottom:calc(70px/var(--k,1))!important;max-height:calc((100vh - 90px)/var(--k,1))!important}
+html.dev-phone body #stage #dm#dm>:is(p,section),html.lowh body #stage #dm#dm>:is(p,section){grid-column:1/-1}
+html.dev-phone body #stage #dm#dm>p,html.lowh body #stage #dm#dm>p{order:-1;margin:0 0 2px}
+html.dev-phone body #stage #dm#dm>div,html.lowh body #stage #dm#dm>div{min-width:0}
+html.dev-phone body #stage #dm#dm>div b,html.lowh body #stage #dm#dm>div b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* 28/12: cubo como dado: o conteúdo da face da frente se endireita depois do giro (o giro leva cerca de 1 s) */
+html body #cu > .f.f33{transition:transform .38s cubic-bezier(.3,.7,.3,1) .62s}
+/* 28/12: bolinhas de cima do cubo com área de toque maior, para não acertar a barra da música sem querer */
+html body #fdots > *{position:relative}
+html body #fdots > *::after{content:"";position:absolute;inset:-14px -5px;z-index:3}
+/* com o "Tocar em..." aberto, a barra de baixo (onde ele mora) fica acima dos botões de tocar também no celular em pé, onde eles descem para perto dela */
+html body #stage .cb:has(#dm.on){z-index:60!important}
+
+/* 28/12: o "Hora do Show!" do player aparece inteiro, como o logo (antes ficava pela metade, desbotado de propósito) */
+html body #plhs#plhs,html body.calm2 #plhs#plhs{opacity:1!important;filter:none!important}
+
+/* 28/12: celular deitado (o robô achou): na inicial o Explorar ficava cortado embaixo; o logo diminui e tudo cabe na tela */
+html.lowh body[data-s=home] #home .mkw{height:auto!important}
+html.lowh body[data-s=home] #home .mk{height:min(34vh,150px)!important;width:auto!important}
+html.lowh body[data-s=home] #home{gap:6px!important;padding-top:6px!important;padding-bottom:6px!important}
+/* celular deitado: Configurações termina acima da barra de baixo, com rolagem, em vez de passar por baixo dela */
+html.lowh body #cfg.on .cfgp{max-height:calc(100vh - 96px)!important;overflow-y:auto!important}
+/* celular deitado: a linha anterior da letra passava por baixo das bolinhas do cubo e do selinho; nessa tela baixa ela fica escondida */
+html.lowh body[data-s=pl] #bigly > p:first-child{visibility:hidden}
+
+/* 29/12: selo do Spotify no canto do mini player sem o círculo escuro: só o ícone branco (a versão branca é a que o Spotify
+   manda usar em fundo escuro), no tamanho mínimo de 21 px, com uma sombra leve para ler em cima da borda */
+html body #stg .sp32b{background:none!important;box-shadow:none!important;width:24px!important;height:24px!important;top:-9px!important;right:-9px!important}
+html body #stg .sp32b svg{width:22px!important;height:22px!important;filter:drop-shadow(0 0 2px rgba(0,0,0,.85)) drop-shadow(0 0 1px rgba(0,0,0,.9))}
+html.light body #stg .sp32b{color:#000!important}
+html.light body #stg .sp32b svg{filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}
+
+/* 29/12: a barra de baixo inteira sobe 14 px (ícones, play e o anel dele juntos, porque o play se alinha com a barra),
+   para o anel do play não encostar na luz do tempo que corre na borda da tela */
+html body #stage .cb{bottom:calc(34px*var(--k,1) + var(--up33,0px))!important}
+/* 29/12: Início, Tela de espera e engrenagem afastados das cantoneiras pelo mesmo tanto (--c33, medido no r33.js) */
+html body #homeb.gbtn,html body #waitb.gbtn{margin-left:calc(env(safe-area-inset-left,0px) + var(--c33,0px))!important}
+html body button#cfgb.gbtn{margin-right:calc(env(safe-area-inset-right,0px) + var(--c33,0px))!important}
+
+/* 29/12: sem espaço ao lado do Início (celular em pé), a Tela de espera desce para baixo dele, na mesma coluna */
+html body #waitb.gbtn.wb33down{left:calc(18px*var(--k,1))!important;top:calc(84px*var(--k,1))!important}
+html body #plhs.hs33n{width:var(--hs33w)!important}
+/* 29/12: no celular em pé o dado descia para cima do mini player ("Tocando agora"); agora fica embaixo da engrenagem, como no deitado e no notebook */
+@media (max-width:700px){html body #shuf.gbtn{top:calc(18px*var(--k,1) + 64px*var(--k,1) + 12px)!important;bottom:auto!important;margin-right:calc(env(safe-area-inset-right,0px) + var(--c33,0px))!important}}
+/* 29/12: seta do cubo sem lugar livre fica escondida (arrastar o dedo e as bolinhas continuam trocando de face); o anel do play é só desenho */
+html body .sd.sd33off{opacity:0!important;pointer-events:none!important}
+html body #stage .tr>#rg#rg{pointer-events:none!important}
+/* 29/12 tarde: dado do mesmo tamanho da engrenagem (o lugar, ao lado dela, é posto pelo r33.js) */
+html body #shuf#shuf.gbtn :is(svg.i33,svg.i33s){width:38px!important;height:38px!important} /* o cubo é desenhado mais para dentro que a engrenagem: com 38 px os dois ficam do mesmo tamanho na tela */
+/* 29/12 tarde ("Hora do Show!"): a elipse em volta fica nítida e o brilho que corre nela fica visível.
+   O brilho difuso em volta do logo (14 px) borrava a linha fina da elipse; agora é mais curto e mais leve,
+   e o ponto que corre é maior e mais forte. */
+html:not(.light) body svg.hs{filter:drop-shadow(0 0 1.2px color-mix(in srgb,var(--neon,var(--a)) 90%,#fff)) drop-shadow(0 0 7px color-mix(in srgb,var(--neon,var(--a)) 38%,transparent))!important;shape-rendering:geometricPrecision}
+html body svg.hs > g[fill="#fff"]{stroke:#fff;stroke-width:.9;stroke-linejoin:round}
+html body svg.hs g[mask] circle[r="2.6"]{r:5px}
+html body svg.hs g[mask] circle[r="15"]{r:26px}
+html body svg.hs #hsm g{stroke-width:46px}
+html body svg.hs g[mask] path[stroke="#fff"]{stroke-width:1.5;opacity:1}
+/* 29/12: a linha de cima desce junto com a engrenagem quando a luz do tempo está na borda da tela (r33.js põe --g33y) */
+html body #cfgb#cfgb{translate:0 var(--g33y,0px)}
